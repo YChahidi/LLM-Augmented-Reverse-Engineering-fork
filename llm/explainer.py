@@ -58,20 +58,30 @@ def map_mitre(code: str) -> list[dict]:
 # ANTI-HALLUCINATION LAYER
 # ─────────────────────────────────────────────────────────────────────────────
 
+def normalize(s: str) -> str:
+    """Normalize backslashes for comparison — treats double and single backslash as equal."""
+    return s.replace("\\\\", "\\").lower().strip()
+
 def verify_iocs(llm_iocs: dict, raw_code: str, extracted_iocs: dict) -> dict:
     """
     Cross-check every IoC the LLM mentions against:
       1. The raw source code (literal search)
       2. The deterministic extractor output
+    Normalizes backslashes before comparison to avoid false hallucination flags.
     Returns verified and hallucinated lists.
     """
     verified      = {"ips": [], "domains": [], "registry_keys": []}
     hallucinated  = {"ips": [], "domains": [], "registry_keys": []}
 
+    norm_code      = normalize(raw_code)
+    norm_extracted = {k: [normalize(x) for x in v]
+                      for k, v in extracted_iocs.items()}
+
     for ioc_type in ["ips", "domains", "registry_keys"]:
         for ioc in llm_iocs.get(ioc_type, []):
-            in_code      = ioc in raw_code
-            in_extractor = ioc in extracted_iocs.get(ioc_type, [])
+            norm_ioc     = normalize(ioc)
+            in_code      = norm_ioc in norm_code
+            in_extractor = norm_ioc in norm_extracted.get(ioc_type, [])
             if in_code or in_extractor:
                 verified[ioc_type].append(ioc)
             else:
@@ -92,6 +102,7 @@ The JSON must have exactly this structure:
 {
   "summary": "One sentence: what this code does from an attacker's perspective.",
   "attack_logic": "2-3 sentences describing the attack behavior step by step.",
+  "pseudocode": "Clean readable pseudocode of the main logic, step by step. Example: 1. Open registry key X. 2. Connect to IP Y. 3. Send beacon.",
   "suspicious_functions": ["list", "of", "suspicious", "function", "names"],
   "iocs_mentioned": {
     "ips": ["only IPs you can literally see in the code"],
@@ -156,17 +167,18 @@ def analyze(filepath: str, model: str = "qwen2.5:3b") -> dict:
     mitre      = map_mitre(raw_code)
 
     return {
-        "file":               Path(filepath).name,
-        "risk_level":         llm_output.get("risk_level", "UNKNOWN"),
-        "summary":            llm_output.get("summary", ""),
-        "attack_logic":       llm_output.get("attack_logic", ""),
+        "file":                 Path(filepath).name,
+        "risk_level":           llm_output.get("risk_level", "UNKNOWN"),
+        "summary":              llm_output.get("summary", ""),
+        "attack_logic":         llm_output.get("attack_logic", ""),
+        "pseudocode":           llm_output.get("pseudocode", ""),
         "suspicious_functions": llm_output.get("suspicious_functions", []),
         "iocs": {
             "extracted_deterministic": extracted_iocs,
             "llm_verified":            ioc_check["verified"],
             "llm_hallucinated":        ioc_check["hallucinated"],
         },
-        "mitre_attack":       mitre,
+        "mitre_attack":         mitre,
     }
 
 
