@@ -10,6 +10,14 @@ import os
 import json
 import sys
 from pathlib import Path
+
+# Ensure UTF-8 printing in Windows console
+if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
 from extractor import extract
 
 

@@ -177,9 +177,7 @@ def extract_stack_strings(code: str) -> dict:
 # MAIN EXTRACTOR
 # ─────────────────────────────────────────────────────────────────────────────
 
-def extract(filepath: str) -> dict:
-    code = Path(filepath).read_text(encoding="utf-8", errors="ignore")
-
+def extract_from_code(code: str) -> dict:
     result = {"ips": set(), "domains": set(), "registry_keys": set()}
 
     merge(result, extract_plain(code))
@@ -189,6 +187,11 @@ def extract(filepath: str) -> dict:
 
     # Convert sets to sorted lists for clean output
     return {k: sorted(v) for k, v in result.items()}
+
+
+def extract(filepath: str) -> dict:
+    code = Path(filepath).read_text(encoding="utf-8", errors="ignore")
+    return extract_from_code(code)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
