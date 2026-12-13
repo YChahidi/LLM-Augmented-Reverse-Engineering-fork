@@ -1,0 +1,12 @@
+{
+  "sample": "E05_int_ip",
+  "in_scope": true,
+  "iocs": {
+    "ips": [
+      "203.0.113.75"
+    ],
+    "domains": [],
+    "registry_keys": []
+  },
+  "notes": "IP only as a 32-bit constant passed to htonl / stored in s_addr."
+}

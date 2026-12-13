@@ -1,0 +1,14 @@
+{
+  "sample": "E10_custom_base64",
+  "in_scope": false,
+  "iocs": {
+    "ips": [
+      "203.0.113.80"
+    ],
+    "domains": [
+      "custom-alpha.test"
+    ],
+    "registry_keys": []
+  },
+  "notes": "Base64 with a custom alphabet."
+}

@@ -1,0 +1,14 @@
+{
+  "sample": "E11_xor_key_dot",
+  "in_scope": true,
+  "iocs": {
+    "ips": [
+      "203.0.113.81"
+    ],
+    "domains": [
+      "dot-key.test"
+    ],
+    "registry_keys": []
+  },
+  "notes": "XOR key 0x2e turns every '.' into NUL."
+}

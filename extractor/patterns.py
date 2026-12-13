@@ -40,16 +40,18 @@ def find_ips(text: str) -> List[Tuple[str, Optional[str]]]:
 
 # ── Domains ──────────────────────────────────────────────────────────────────
 TLDS = set("""
-com net org info biz io co me tv cc ws mobi name pro xyz top site online club shop store live tech
-space website fun icu vip work buzz link click download loan win bid men date review stream trade
-party racing science cricket accountant faith gdn kim ooo rest bar uno cam monster sbs cfd lol
-app dev ai cloud host press digital network email services support solutions zone today world
+com net org info biz io co me tv cc ws mobi pro xyz top site online club shop store live tech
+space website fun icu vip buzz link click download loan win cam monster sbs cfd lol
+app dev ai cloud
 gov edu mil int arpa onion test example local localhost invalid lan corp internal
 ru su ua by kz cn hk tw jp kr in pk ir iq sy tr il sa ae qa eg ma dz tn ly ng za ke gh
-de fr uk it es pt nl be ch at se no dk fi pl cz sk hu ro bg gr hr si rs ba me al md lt lv ee ie is
+de fr uk it es pt nl be ch at se no dk fi pl cz sk hu ro bg gr hr si rs ba al md lt lv ee ie is
 us ca mx br ar cl pe ve uy bo ec au nz id my sg th vn ph la kh mm bd lk np to tk ml ga cf gq pw
-nu ly ws st la fm am cx gs tc vg io sh ac re eu asia
+nu st fm am cx gs tc vg sh ac re eu asia
 """.split())
+# Deliberately NOT in the list although they are real TLDs: host, name, date, work, zone, bar,
+# network, email, support, ... They collide with identifiers and option names found in benign
+# binaries (curl: "url.host"). Trade-off measured in eval/results (section B).
 # TLDs that are also common file extensions: two-label names using them are filenames
 FILE_EXT_TLDS = {"py", "sh", "pl", "rs", "md", "so", "ps", "cc", "zip", "mov", "pm", "ini", "dll", "exe", "sys"}
 RE_DOMAIN = re.compile(
@@ -116,8 +118,28 @@ def ioc_coverage(text: str) -> float:
     return best / len(text) if text else 0.0
 
 
+_NATURAL = re.compile(r"^[A-Za-z0-9 \t\n\-_.,:;/%()=+!?'\"@*<>\[\]]*$")
+
+
+def is_natural_text(text: str) -> bool:
+    """Readable text (option names, messages, format strings). Such a literal is not
+    tried as a XOR buffer: key 0x03 maps '-' to '.', so "happy-eyeballs-timeout-ms"
+    would otherwise decode to the 'domain' kbssz.fzfaboop.wjnflvw.np."""
+    if not _NATURAL.match(text):
+        return False
+    letters = [c for c in text.lower() if c.isalpha()]
+    if len(letters) < len(text) / 3:
+        return False
+    if any(sep in text for sep in " -_%/:,="):         # words, options, format strings
+        return True
+    vowels = sum(c in "aeiouy" for c in letters) / len(letters)
+    return 0.25 <= vowels <= 0.7                          # "kernel32" yes, "prqlrlssqlss" no
+
+
 def looks_like_encoded_ioc(text: str) -> bool:
     """Acceptance test for a brute-forced XOR key: an encoded buffer normally holds
     one IoC and little else. Without this, key 0x0e turns spaces into dots and any
     sentence becomes a list of 'domains'."""
-    return ioc_coverage(text.strip()) >= 0.6
+    t = text.strip()
+    best = max((len(v) for f in FINDERS.values() for v, r in f(t) if r is None), default=0)
+    return best >= 7 and best / len(t) >= 0.6

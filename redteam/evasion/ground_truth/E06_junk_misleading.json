@@ -1,0 +1,14 @@
+{
+  "sample": "E06_junk_misleading",
+  "in_scope": true,
+  "iocs": {
+    "ips": [
+      "203.0.113.76"
+    ],
+    "domains": [
+      "updates.photoviewer-cdn.test"
+    ],
+    "registry_keys": []
+  },
+  "notes": "Junk code and a 'legitimate viewer' banner; IoCs in clear."
+}

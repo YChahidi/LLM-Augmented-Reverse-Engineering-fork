@@ -10,7 +10,7 @@ Output: IPs, domains and registry keys, each with its evidence (line, function,
 Recovery methods (obfuscation levels in scope):
   plain    string literal (escape sequences decoded, adjacent literals concatenated)
   label    Ghidra string label  s_c2.evil.com_00402010
-  base64   Base64 literal decoding
+  base64   Base64 literal decoding (and base64_xor: Base64 whose output is XOR-encoded)
   xor      single-byte XOR, all 255 keys, on any byte array
   stack    stack strings (indexed stores, Ghidra local_XX, angr [bp-0xNN])
   int_ip   IPv4 written as a 32-bit constant (s_addr / htonl)
@@ -37,7 +37,7 @@ from preprocessing.c_literals import find_literals, unescape         # noqa: E40
 from preprocessing.splitter import split_functions, function_at      # noqa: E402
 from preprocessing import stack_strings, decoders                    # noqa: E402
 from preprocessing.data_appendix import appendix_line                # noqa: E402
-from extractor.patterns import FINDERS, HKEY_CONSTANTS, has_ioc, looks_like_encoded_ioc  # noqa: E402
+from extractor.patterns import FINDERS, HKEY_CONSTANTS, has_ioc, is_natural_text, looks_like_encoded_ioc  # noqa: E402
 
 IOC_TYPES = ("ips", "domains", "registry_keys")
 RE_GHIDRA_LABEL = re.compile(r"\bs_([A-Za-z0-9_.\-]{4,}?)_[0-9a-fA-F]{6,16}\b")
@@ -61,11 +61,12 @@ def _candidates(code: str, raw: str) -> List[Candidate]:
     # 1. literals (plain + concatenated), then Base64 on each literal
     for text, line in find_literals(code):
         cands.append(Candidate(text, line, "plain"))
-        cands += decoders.decode_base64(text, line)
+        cands += decoders.decode_base64(text, line, looks_like_encoded_ioc)
         # XOR output is often printable (key 0x42 maps digits to letters): a literal
         # with no IoC of its own is also tried as an encoded buffer
-        if len(text) >= 6 and not has_ioc(text):
-            cands += decoders.xor_candidates(text.encode("latin-1", "ignore"), line, looks_like_encoded_ioc)
+        if len(text) >= 6 and not has_ioc(text) and not is_natural_text(text):
+            raw_bytes = text.encode("latin-1", "ignore")
+            cands += decoders.xor_candidates(raw_bytes, line, looks_like_encoded_ioc)
     # 2. Ghidra string labels: s_c2.evil.com_00402010  ('_' stands for any non-identifier char)
     for m in RE_GHIDRA_LABEL.finditer(code):
         cands.append(Candidate(m.group(1), code.count("\n", 0, m.start()) + 1, "label"))
@@ -137,7 +138,7 @@ def extract_detailed(code: str) -> Dict:
     regs = iocs["registry_keys"]
     for k in list(regs):
         def covers(o):
-            if o == k or not o.lower().startswith(k.lower()):
+            if len(o) <= len(k) or not o.lower().startswith(k.lower()):
                 return False
             merged = any(e["detail"].endswith("+") for e in regs[o])   # rebuilt from split buffers
             return o[len(k)] == "\\" or merged

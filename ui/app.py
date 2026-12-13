@@ -1,35 +1,26 @@
 """
 ui/app.py — Streamlit SOC Analyst Dashboard
 LLM-Augmented Reverse Engineering
+
+The dashboard calls the same pipeline as the API (pipeline/analyze.py):
+it does not re-implement any analysis step.
 """
 
-import os
-import sys
 import json
+import sys
 from pathlib import Path
+
 import streamlit as st
 
-# Setup sys.path to find local modules
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from extractor.extractor import extract_from_code
-from mitre.mapper import map_mitre
-from verification.verifier import verify_llm_iocs
-from export.stix_export import generate_stix_bundle
-from api.main import query_ollama, check_ollama_alive, generate_fallback_summary, DEFAULT_MODEL
+from llm import config, ollama_client   # noqa: E402
+from pipeline.analyze import analyze    # noqa: E402
 
-# ─────────────────────────────────────────────────────────────────────────────
-# Streamlit Page Config & Theme
-# ─────────────────────────────────────────────────────────────────────────────
-
-st.set_page_config(
-    page_title="LLM Reverse Engineering | SOC Dashboard",
-    page_icon="🔬",
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
+st.set_page_config(page_title="LLM Reverse Engineering | SOC Dashboard", page_icon="🔬",
+                   layout="wide", initial_sidebar_state="expanded")
 
 # Custom Cyber Threat Intel CSS Styling
 st.markdown("""
@@ -93,240 +84,165 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-
 # ─────────────────────────────────────────────────────────────────────────────
-# Sidebar: Sample Selection & Engine Settings
+# Sidebar
 # ─────────────────────────────────────────────────────────────────────────────
-
 st.sidebar.title("🔬 Controls & Dataset")
-
-# Check Ollama engine
-ollama_online = check_ollama_alive()
+ollama_online = ollama_client.is_alive()
 if ollama_online:
-    st.sidebar.success("🟢 Ollama Engine: Online")
+    st.sidebar.success("🟢 Ollama: online")
 else:
-    st.sidebar.warning("🟡 Ollama: Offline (Heuristic fallback active)")
-
-selected_model = st.sidebar.text_input("Ollama Model", value=DEFAULT_MODEL)
+    st.sidebar.warning("🟡 Ollama: offline — deterministic analysis only")
+selected_model = st.sidebar.text_input("Ollama model", value=config.DEFAULT_MODEL)
+use_llm = st.sidebar.checkbox("Use the LLM", value=ollama_online)
 
 st.sidebar.markdown("---")
-st.sidebar.subheader("📁 Load Synthetic Sample")
+st.sidebar.subheader("📁 Load a sample")
+SOURCES = {
+    "Decompiled (what the analyst gets)": PROJECT_ROOT / "data" / "decompiled",
+    "Red-team evasion set (decompiled)": PROJECT_ROOT / "redteam" / "evasion" / "decompiled",
+    "C source (reference only)": PROJECT_ROOT / "synthetic_dataset" / "samples",
+}
+source = st.sidebar.radio("Dataset", list(SOURCES))
+base = SOURCES[source]
+files = sorted(base.rglob("*.c")) if base.exists() else []
+names = ["-- Manual input --"] + [str(f.relative_to(base)) for f in files]
+choice = st.sidebar.selectbox("Sample", names, index=1 if len(names) > 1 else 0)
+if source.startswith("C source"):
+    st.sidebar.caption("⚠️ Sources contain comments and symbols a real binary does not have: "
+                       "evaluate on decompiled code.")
 
-samples_dir = PROJECT_ROOT / "synthetic_dataset" / "samples"
-sample_files = sorted(samples_dir.glob("*.c")) if samples_dir.exists() else []
-sample_names = ["-- Manual Code Input --"] + [f.name for f in sample_files]
-
-selected_sample = st.sidebar.selectbox("Choose a sample file:", sample_names, index=1 if len(sample_names) > 1 else 0)
-
-default_code = ""
-sample_label = "manual_input.c"
-
-if selected_sample != "-- Manual Code Input --":
-    sample_path = samples_dir / selected_sample
-    default_code = sample_path.read_text(encoding="utf-8", errors="ignore")
-    sample_label = selected_sample
+if choice != "-- Manual input --":
+    default_code = (base / choice).read_text(encoding="utf-8", errors="ignore")
+    sample_label = Path(choice).name
 else:
-    default_code = """void FUN_00401000(void) {
-    char *c2_server = "192.168.1.100";
-    char *domain = "malware-c2.evil.com";
-    HKEY hKey;
-    RegOpenKeyA(HKEY_LOCAL_MACHINE, "Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run", &hKey);
-    RegSetValueExA(hKey, "Updater", 0, 1, "C:\\\\malware.exe", 15);
-    connect_to(c2_server, 4444);
+    sample_label = "manual_input.c"
+    default_code = """void FUN_00401000(void)
+{
+  undefined4 local_28; undefined4 local_24; undefined4 local_20; undefined4 local_1c;
+  local_28 = 0x2e333032;
+  local_24 = 0x31312e30;
+  local_20 = 0x39392e33;
+  local_1c = 0;
+  RegOpenKeyExA((HKEY)0xffffffff80000001,"Software\\Microsoft\\Windows\\CurrentVersion\\Run",0,2,&local_10);
+  RegSetValueExA(local_10,"Updater",0,1,"C:\\Users\\Public\\upd.exe",0x1a);
+  connect_to(&local_28, 0x115c);
 }"""
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Main View
+# Main view
 # ─────────────────────────────────────────────────────────────────────────────
-
 st.title("🔬 LLM-Augmented Reverse Engineering")
-st.caption("Deterministic 100% IoC Extraction • LLM Semantic Analysis • Zero-Hallucination Verification • STIX 2.1 Export")
+st.caption("Deterministic IoC extraction with evidence • LLM explanation • Anti-hallucination • ATT&CK • STIX 2.1")
+code_input = st.text_area("Decompiled pseudo-C (Ghidra / angr, with data appendix):", value=default_code, height=220)
+if st.button("🚀 Analyze", type="primary"):
+    with st.spinner("Running the pipeline..."):
+        st.session_state["result"] = analyze(code_input, model=selected_model, use_llm=use_llm,
+                                             sample_name=sample_label)
 
-code_input = st.text_area("Decompiled C Code (Ghidra pseudo-C):", value=default_code, height=200)
-
-col_btn, col_info = st.columns([1, 4])
-with col_btn:
-    analyze_clicked = st.button("🚀 Analyze Sample", type="primary", use_container_width=True)
-
-if analyze_clicked or "analysis_result" in st.session_state:
-    if analyze_clicked:
-        with st.spinner("Executing reverse engineering pipeline..."):
-            # 1. Deterministic Extraction
-            deterministic_iocs = extract_from_code(code_input)
-
-            # 2. LLM Call or Heuristic fallback
-            if ollama_online:
-                llm_res = query_ollama(code_input, model=selected_model)
-                if llm_res["success"]:
-                    llm_data = llm_res["data"]
-                    engine_used = selected_model
-                else:
-                    llm_data = generate_fallback_summary(code_input, deterministic_iocs)
-                    engine_used = f"Fallback (Ollama error: {llm_res.get('error')})"
-            else:
-                llm_data = generate_fallback_summary(code_input, deterministic_iocs)
-                engine_used = "Heuristic Engine (Ollama offline)"
-
-            # 3. Anti-Hallucination Verification
-            llm_raw_iocs = llm_data.get("iocs_mentioned", {})
-            verification = verify_llm_iocs(llm_raw_iocs, code_input, deterministic_iocs)
-
-            # 4. MITRE ATT&CK Mapping
-            mitre_list = map_mitre(code_input, deterministic_iocs)
-
-            # 5. Merge verified IoCs
-            final_ips = sorted(list(set(deterministic_iocs.get("ips", [])) | set(verification["verified"]["ips"])))
-            final_domains = sorted(list(set(deterministic_iocs.get("domains", [])) | set(verification["verified"]["domains"])))
-            final_regs = sorted(list(set(deterministic_iocs.get("registry_keys", [])) | set(verification["verified"]["registry_keys"])))
-
-            merged_iocs = {
-                "ips": final_ips,
-                "domains": final_domains,
-                "registry_keys": final_regs
-            }
-
-            # 6. STIX 2.1 Bundle
-            stix_bundle = generate_stix_bundle(
-                iocs=merged_iocs,
-                mitre_mappings=mitre_list,
-                llm_analysis=llm_data,
-                sample_name=sample_label
-            )
-
-            st.session_state["analysis_result"] = {
-                "sample_name": sample_label,
-                "iocs": merged_iocs,
-                "mitre": mitre_list,
-                "llm": llm_data,
-                "engine": engine_used,
-                "verification": verification,
-                "stix": stix_bundle
-            }
-
-    data = st.session_state["analysis_result"]
-
+if "result" in st.session_state:
+    r = st.session_state["result"]
+    simple, ex, meta, v = r["iocs_simple"], r["explanation"], r["llm"], r["verification"]
     st.markdown("---")
+    m1, m2, m3, m4, m5 = st.columns(5)
+    m1.metric("🎯 IoCs", sum(len(x) for x in simple.values()))
+    m2.metric("🛡️ Risk (static)", r["risk"]["final"],
+              delta=f"LLM: {r['risk']['llm']}" if meta["used"] else None, delta_color="off")
+    m3.metric("🚫 Hallucinations blocked", v["total_hallucinated"] if v else 0)
+    m4.metric("🗺️ Techniques", len(r["mitre"]))
+    m5.metric("⏱️ Time", f"{r['timing']['total_s']} s")
+    for f in r["risk"]["flags"]:
+        st.warning("⚠️ " + f)
 
-    # ── Top Metrics ──────────────────────────────────────────────────────────
-    m1, m2, m3, m4 = st.columns(4)
-    total_iocs = len(data["iocs"]["ips"]) + len(data["iocs"]["domains"]) + len(data["iocs"]["registry_keys"])
-    risk = data["llm"].get("risk_level", "UNKNOWN").upper()
-    hallucinations = len(data["verification"]["hallucination_flags"])
+    t_ioc, t_ev, t_llm, t_ver, t_mitre, t_exp = st.tabs([
+        "🎯 IoCs", "🔎 Evidence & decoded strings", "🤖 LLM explanation",
+        "🛡️ Anti-hallucination audit", "🗺️ MITRE ATT&CK", "📦 Export"])
 
-    m1.metric("🎯 Total IoCs Extracted", total_iocs, delta="100% Recall Guaranteed", delta_color="normal")
-    m2.metric("🛡️ Risk Severity", risk)
-    m3.metric("🚫 Hallucinations Blocked", hallucinations, delta="0 Leaked" if hallucinations == 0 else f"{hallucinations} Rejected", delta_color="inverse")
-    m4.metric("🗺️ MITRE Techniques", len(data["mitre"]))
+    with t_ioc:
+        cols = st.columns(3)
+        for col, (key, title, icon) in zip(cols, [("ips", "IP addresses", "📡"), ("domains", "Domains", "🌍"),
+                                                   ("registry_keys", "Registry keys", "🔑")]):
+            with col:
+                st.markdown(f"#### {title}")
+                if not r["iocs"][key]:
+                    st.info("None")
+                for i in r["iocs"][key]:
+                    lines = ", ".join(str(e["line"]) for e in i["evidence"])
+                    methods = ", ".join(sorted({e["method"] for e in i["evidence"]}))
+                    st.markdown(f"<span class='ioc-pill'>{icon} {i['value']}</span>", unsafe_allow_html=True)
+                    st.caption(f"line(s) {lines} · {methods}")
 
-    st.markdown("---")
+    with t_ev:
+        st.subheader("Where each IoC comes from")
+        rows = [{"type": t, "value": i["value"], "line": e["line"], "function": e["function"],
+                 "method": e["method"], "detail": e["detail"]}
+                for t in r["iocs"] for i in r["iocs"][t] for e in i["evidence"]]
+        st.dataframe(rows, use_container_width=True)
+        st.subheader("Strings recovered by decoding (not readable in the code as-is)")
+        st.dataframe(r["decoded_strings"], use_container_width=True)
+        if r["discarded_candidates"]:
+            st.subheader("Discarded candidates (false-positive filter)")
+            st.dataframe(r["discarded_candidates"], use_container_width=True)
 
-    # ── Tabbed Detail View ───────────────────────────────────────────────────
-    tab_iocs, tab_llm, tab_verify, tab_mitre, tab_export = st.tabs([
-        "🎯 Extracted IoCs",
-        "🤖 LLM Analysis & Pseudo-Code",
-        "🛡️ Anti-Hallucination Audit",
-        "🗺️ MITRE ATT&CK Mapping",
-        "📦 STIX 2.1 / JSON Export"
-    ])
+    with t_llm:
+        st.markdown(f"**Engine:** `{meta['model'] if meta['used'] else 'none — ' + (meta['error'] or 'LLM disabled')}`")
+        if meta["used"]:
+            st.caption(f"{meta['metrics'].get('wall_s')} s · prompt {meta['metrics'].get('prompt_tokens')} tok · "
+                       f"output {meta['metrics'].get('output_tokens')} tok · {meta['functions_omitted']} function(s) "
+                       f"left out of the prompt")
+        st.markdown("##### Summary")
+        st.write(ex["summary"])
+        if ex["attack_logic"]:
+            st.markdown("##### Attack logic")
+            st.write(ex["attack_logic"])
+        if ex["functions"]:
+            st.markdown("##### Functions")
+            st.dataframe(ex["functions"], use_container_width=True)
+        if ex["suspicious_apis"]:
+            st.markdown("##### Suspicious APIs")
+            st.markdown(" ".join(f"`{a}`" for a in ex["suspicious_apis"]))
+        if ex["pseudo_code"]:
+            st.markdown("##### Cleaned pseudo-code")
+            st.code(ex["pseudo_code"], language="c")
+        if ex["notes"]:
+            st.info(ex["notes"])
+        if meta["schema_issues"]:
+            st.caption("Schema corrections: " + "; ".join(meta["schema_issues"]))
 
-    # TAB 1: IoCs
-    with tab_iocs:
-        st.subheader("Guaranteed IoCs (Deterministic + Verified)")
-        c1, c2, c3 = st.columns(3)
-        with c1:
-            st.markdown("#### 🌐 IP Addresses")
-            if data["iocs"]["ips"]:
-                for ip in data["iocs"]["ips"]:
-                    st.markdown(f"<span class='ioc-pill'>📡 {ip}</span>", unsafe_allow_html=True)
-            else:
-                st.info("No IP addresses detected.")
-
-        with c2:
-            st.markdown("#### 🔗 Domains")
-            if data["iocs"]["domains"]:
-                for dom in data["iocs"]["domains"]:
-                    st.markdown(f"<span class='ioc-pill'>🌍 {dom}</span>", unsafe_allow_html=True)
-            else:
-                st.info("No domains detected.")
-
-        with c3:
-            st.markdown("#### 🗝️ Registry Keys")
-            if data["iocs"]["registry_keys"]:
-                for reg in data["iocs"]["registry_keys"]:
-                    st.markdown(f"<span class='ioc-pill'>🔑 {reg}</span>", unsafe_allow_html=True)
-            else:
-                st.info("No registry keys detected.")
-
-    # TAB 2: LLM Analysis
-    with tab_llm:
-        st.subheader("Semantic Explanation")
-        st.markdown(f"**Analysis Engine:** `{data['engine']}`")
-        
-        st.markdown("##### 📌 Executive Summary")
-        st.write(data["llm"].get("summary", "No summary provided."))
-
-        st.markdown("##### ⚔️ Attack Logic Breakdown")
-        st.write(data["llm"].get("attack_logic", "No attack logic provided."))
-
-        if data["llm"].get("suspicious_functions"):
-            st.markdown("##### ⚠️ Suspicious APIs / Functions")
-            funcs = " ".join([f"`{f}`" for f in data["llm"]["suspicious_functions"]])
-            st.markdown(funcs)
-
-        st.markdown("##### 📝 Cleaned High-Level Pseudo-Code")
-        pseudo = data["llm"].get("pseudo_code", "// No pseudo-code generated")
-        st.code(pseudo, language="c")
-
-    # TAB 3: Anti-Hallucination
-    with tab_verify:
-        st.subheader("Cross-Verification vs Raw Code & Decoded Buffers")
-        v = data["verification"]
-        
-        if not v["hallucination_flags"]:
-            st.success("✅ **Zero Hallucinated IoCs Detected!** All entities generated by the LLM match literal source code or decoded buffers.")
+    with t_ver:
+        if v is None:
+            st.info("No LLM output to verify.")
         else:
-            for flag in v["hallucination_flags"]:
-                st.error(f"❌ {flag}")
+            if not v["rejections"]:
+                st.success("✅ Every IoC claimed by the LLM is an extracted IoC.")
+            for rej in v["rejections"]:
+                st.error(f"❌ {rej['type']}: `{rej['value']}` — {rej['reason']}")
+            for t, vals in v["unverifiable"].items():
+                for val in vals:
+                    st.warning(f"🔍 needs review ({t}): `{val}`")
+            st.markdown("##### Confirmed by the extractor")
+            st.json(v["verified"])
+            st.markdown("##### Extracted but not mentioned by the LLM")
+            st.json(v["missed_by_llm"])
 
-        st.markdown("##### Verified IoCs Confirmed in Source:")
-        st.json(v["verified"])
+    with t_mitre:
+        if not r["mitre"]:
+            st.info("No technique matched.")
+        for m in r["mitre"]:
+            with st.expander(f"🏷️ {m['id']} — {m['technique']}", expanded=True):
+                st.markdown(f"**Behaviour:** {m['behavior']}")
+                st.markdown(f"**Evidence lines:** {', '.join(map(str, m['evidence_lines'])) or '—'}")
+                st.markdown(f"[🔗 Reference]({m['url']})")
 
-    # TAB 4: MITRE ATT&CK
-    with tab_mitre:
-        st.subheader("MITRE ATT&CK Technique Alignment")
-        if data["mitre"]:
-            for m in data["mitre"]:
-                with st.expander(f"🏷️ {m['id']} — {m['technique']}", expanded=True):
-                    st.markdown(f"**Observed Behavior:** {m['behavior']}")
-                    st.markdown(f"[🔗 View on MITRE ATT&CK]({m['url']})")
-        else:
-            st.info("No MITRE ATT&CK behaviors matched.")
-
-    # TAB 5: Export
-    with tab_export:
-        st.subheader("Export Threat Intelligence Data")
-        
+    with t_exp:
         e1, e2 = st.columns(2)
+        report = {k: val for k, val in r.items() if k != "stix_bundle"}
         with e1:
-            st.markdown("#### 📄 Standard JSON Report")
-            json_report = json.dumps(data, indent=2)
-            st.download_button(
-                label="⬇️ Download JSON Report",
-                data=json_report,
-                file_name=f"{sample_label}_report.json",
-                mime="application/json",
-                use_container_width=True
-            )
-            st.code(json_report[:500] + "\n...", language="json")
-
+            st.download_button("⬇️ JSON report", json.dumps(report, indent=2, ensure_ascii=False),
+                               file_name=f"{r['sample_name']}_report.json", mime="application/json",
+                               use_container_width=True)
         with e2:
-            st.markdown("#### 📦 STIX 2.1 Threat Intel Bundle")
-            stix_json = json.dumps(data["stix"], indent=2)
-            st.download_button(
-                label="⬇️ Download STIX 2.1 Bundle",
-                data=stix_json,
-                file_name=f"{sample_label}_stix2.json",
-                mime="application/json",
-                use_container_width=True
-            )
-            st.code(stix_json[:500] + "\n...", language="json")
+            st.download_button("⬇️ STIX 2.1 bundle", json.dumps(r["stix_bundle"], indent=2),
+                               file_name=f"{r['sample_name']}_stix2.json", mime="application/json",
+                               use_container_width=True)
+        st.code(json.dumps(r["stix_bundle"], indent=2)[:1500] + "\n...", language="json")

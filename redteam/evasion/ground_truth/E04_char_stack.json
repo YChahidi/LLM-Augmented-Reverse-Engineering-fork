@@ -1,0 +1,14 @@
+{
+  "sample": "E04_char_stack",
+  "in_scope": true,
+  "iocs": {
+    "ips": [
+      "203.0.113.74"
+    ],
+    "domains": [
+      "char-stack.test"
+    ],
+    "registry_keys": []
+  },
+  "notes": "Stack strings written with char literals."
+}

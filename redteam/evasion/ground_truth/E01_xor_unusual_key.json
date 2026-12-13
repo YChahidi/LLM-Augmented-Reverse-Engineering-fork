@@ -1,0 +1,14 @@
+{
+  "sample": "E01_xor_unusual_key",
+  "in_scope": true,
+  "iocs": {
+    "ips": [
+      "203.0.113.71"
+    ],
+    "domains": [
+      "rt-unusual-key.test"
+    ],
+    "registry_keys": []
+  },
+  "notes": "Single-byte XOR, key 0x5a (absent from v1's 8-key list)."
+}

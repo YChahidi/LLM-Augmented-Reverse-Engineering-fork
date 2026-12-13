@@ -1,0 +1,17 @@
+{
+  "sample": "E03_split_strings",
+  "in_scope": true,
+  "iocs": {
+    "ips": [
+      "203.0.113.73"
+    ],
+    "domains": [
+      "c2.split-literals.test"
+    ],
+    "registry_keys": []
+  },
+  "notes": "Domain merged by the compiler; IP joined at runtime by strcat (out of scope part).",
+  "out_of_scope_iocs": [
+    "203.0.113.73"
+  ]
+}
