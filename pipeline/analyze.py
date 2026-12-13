@@ -35,17 +35,24 @@ from llm import config, ollama_client, prompts, schema                    # noqa
 RISK_ORDER = ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
 
 
+def _numbered(text: str, first_line: int) -> str:
+    """'  92| code' for every non-blank line: line numbers stay those of the input, so the
+    extractor facts (IoC lines) and the model's answer refer to the same lines."""
+    return "\n".join(f"{first_line + i:5d}| {ln}" for i, ln in enumerate(text.split("\n")) if ln.strip())
+
+
 def _code_for_llm(code: str, det: Dict, budget: int) -> (str, int):
-    """Comment-free code without the data appendix; if too long, keep the functions
-    that carry evidence (IoC lines, suspicious APIs, referenced data) first."""
+    """Comment-free code without the data appendix, numbered with the ORIGINAL line
+    numbers. If too long, the functions carrying evidence (IoC lines, suspicious APIs,
+    referenced data) are kept first."""
     body = code.split(MARKER)[0]
     clean = strip_comments(body)
-    clean = re.sub(r"\n\s*\n+", "\n\n", clean)       # comment removal leaves blank lines
-    if len(clean) <= budget:
-        return clean, 0
+    full = _numbered(clean, 1)
+    if len(full) <= budget:
+        return full, 0
     funcs = split_functions(clean)
     ev_funcs = {e["function"] for t in det["iocs"] for i in det["iocs"][t] for e in i["evidence"]}
-    data_syms = {f"{int(d['address'], 16):x}" for d in det.get("decoded_strings", []) if d.get("address")}
+    data_syms = {d["address"][2:] for d in det.get("decoded_strings", []) if d.get("address")}
 
     def score(f):
         s = 10 if f.name in ev_funcs else 0
@@ -54,14 +61,14 @@ def _code_for_llm(code: str, det: Dict, budget: int) -> (str, int):
         s += 2 if f.name in ("main", "WinMain", "entry") else 0
         return s
 
-    ranked = sorted(funcs, key=score, reverse=True)
     keep, size = set(), 0
-    for f in ranked:
-        if size + len(f.text) > budget:
+    for f in sorted(funcs, key=score, reverse=True):
+        n = len(_numbered(f.text, f.start_line))
+        if size + n > budget:
             continue
         keep.add(f.name)
-        size += len(f.text)
-    kept = [f.text for f in funcs if f.name in keep]
+        size += n
+    kept = [_numbered(f.text, f.start_line) for f in funcs if f.name in keep]
     return "\n\n".join(kept), len(funcs) - len(kept)
 
 
@@ -117,10 +124,15 @@ def analyze(code: str, model: Optional[str] = None, use_llm: bool = True,
 
     risk_llm = explanation["risk_level"]
     risk_flags = []
-    if llm_meta["used"] and risk_llm in RISK_ORDER and \
-            RISK_ORDER.index(risk_det) - RISK_ORDER.index(risk_llm) >= 2:
-        risk_flags.append(f"LLM rated the sample {risk_llm} but static evidence says {risk_det}: "
-                          "possible manipulation of the model (see prompt-injection check).")
+    injection = any(t["id"] == "AML.T0051" for t in techniques)
+    if injection:
+        risk_flags.append("The code contains text addressed to an AI/analyst (prompt injection, ATLAS AML.T0051): "
+                          "treat the LLM explanation with caution.")
+    if llm_meta["used"] and risk_llm in RISK_ORDER:
+        gap = RISK_ORDER.index(risk_det) - RISK_ORDER.index(risk_llm)
+        if gap >= 2 or (gap >= 1 and injection):
+            risk_flags.append(f"LLM rated the sample {risk_llm} but static evidence says {risk_det}: "
+                              "possible manipulation of the model. The static rating is kept.")
 
     stix = generate_stix_bundle(iocs=simple, mitre_mappings=techniques,
                                 llm_analysis={**explanation, "risk_level": risk_det},

@@ -1556,12 +1556,12 @@
     {
       "file": "sample_01_plain.c",
       "lines": 7593,
-      "median_s": 0.407
+      "median_s": 0.402
     },
     {
       "file": "sample_02_plain.c",
       "lines": 7591,
-      "median_s": 0.404
+      "median_s": 0.418
     },
     {
       "file": "sample_03_base64.c",
@@ -1576,12 +1576,12 @@
     {
       "file": "sample_05_xor.c",
       "lines": 159,
-      "median_s": 0.003
+      "median_s": 0.004
     },
     {
       "file": "sample_06_xor.c",
       "lines": 198,
-      "median_s": 0.005
+      "median_s": 0.006
     },
     {
       "file": "sample_07_stack.c",
@@ -1591,22 +1591,22 @@
     {
       "file": "sample_08_stack.c",
       "lines": 133,
-      "median_s": 0.004
+      "median_s": 0.005
     },
     {
       "file": "base64.c",
       "lines": 2459,
-      "median_s": 0.158
+      "median_s": 0.16
     },
     {
       "file": "curl.c",
       "lines": 2321,
-      "median_s": 1.613
+      "median_s": 1.636
     },
     {
       "file": "gzip.c",
       "lines": 1599,
-      "median_s": 0.119
+      "median_s": 0.12
     },
     {
       "file": "nc.c",
@@ -1616,12 +1616,12 @@
     {
       "file": "wget.c",
       "lines": 3312,
-      "median_s": 1.07
+      "median_s": 1.061
     },
     {
       "file": "whoami.c",
       "lines": 3053,
-      "median_s": 0.246
+      "median_s": 0.247
     }
   ]
 }

@@ -70,17 +70,17 @@ Correct decisions: verifier v1 5/12, verifier v2 12/12.
 
 | File | lines | seconds |
 |---|---|---|
-| sample_01_plain.c | 7593 | 0.407 |
-| sample_02_plain.c | 7591 | 0.404 |
+| sample_01_plain.c | 7593 | 0.402 |
+| sample_02_plain.c | 7591 | 0.418 |
 | sample_03_base64.c | 236 | 0.005 |
 | sample_04_base64.c | 234 | 0.008 |
-| sample_05_xor.c | 159 | 0.003 |
-| sample_06_xor.c | 198 | 0.005 |
+| sample_05_xor.c | 159 | 0.004 |
+| sample_06_xor.c | 198 | 0.006 |
 | sample_07_stack.c | 132 | 0.003 |
-| sample_08_stack.c | 133 | 0.004 |
-| base64.c | 2459 | 0.158 |
-| curl.c | 2321 | 1.613 |
-| gzip.c | 1599 | 0.119 |
+| sample_08_stack.c | 133 | 0.005 |
+| base64.c | 2459 | 0.16 |
+| curl.c | 2321 | 1.636 |
+| gzip.c | 1599 | 0.12 |
 | nc.c | 2815 | 0.167 |
-| wget.c | 3312 | 1.07 |
-| whoami.c | 3053 | 0.246 |
+| wget.c | 3312 | 1.061 |
+| whoami.c | 3053 | 0.247 |

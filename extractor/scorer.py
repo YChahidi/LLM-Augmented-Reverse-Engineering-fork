@@ -3,7 +3,7 @@ scorer.py  —  Recall & Precision against ground truth
 Sujet 2.2 : LLM-Augmented Reverse Engineering
 
 Usage:
-    python scorer.py <samples_dir> <ground_truth_dir>
+    python extractor/scorer.py data/decompiled/angr-O0 synthetic_dataset/ground_truth
 """
 
 import os
@@ -18,7 +18,10 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
     except Exception:
         pass
 
-from extractor import extract
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from extractor.extractor import extract  # noqa: E402
 
 
 def score_sample(predicted: dict, truth: dict) -> dict:
@@ -110,7 +113,7 @@ def run(samples_dir: str, gt_dir: str):
                    "TP": total_tp, "FP": total_fp, "FN": total_fn},
         "samples": all_results
     }
-    out = Path("scoring_report.json")
+    out = Path(__file__).resolve().parent / "scoring_report.json"
     out.write_text(json.dumps(report, indent=2))
     print(f"  Full report saved → {out}\n")
 
