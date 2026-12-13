@@ -157,4 +157,6 @@ static const char data_40200a[] = "203.0.";
 static const char data_402015[] = "113.73";
 static const char data_40201c[] = "c2.split-literals.test";
 static const char data_402033[] = "%s %s\x0a";
+/* bytes 402000:01 402002:02 402011:312e31 */
 /* section .data @ 0x404000 (16 bytes) */
+/* bytes 404008:084040 */

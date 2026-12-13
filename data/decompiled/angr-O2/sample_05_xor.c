@@ -176,6 +176,8 @@ void sub_40129c(void)
 static const char data_402004[] = "[*] Stage2 C2 : %s / %s\x0a";
 static const char data_40201d[] = "[*] Persist   : %s\x0a";
 static const char data_402038[] = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\NetHelper";
+/* bytes 402000:01 402002:02 */
 /* section .data @ 0x404000 (53 bytes) */
 static const char data_404010[] = "16#%'pl#26o1+/l6'16";
 static const char data_404028[] = "prqlrlssqlss";
+/* bytes 404008:084040 */

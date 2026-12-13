@@ -143,4 +143,6 @@ static const char data_40201b[] = "10.9.";
 static const char data_402021[] = "203.0.";
 static const char data_40202c[] = "113.73";
 static const char data_402033[] = "%s %s\x0a";
+/* bytes 402000:01 402002:02 402028:312e31 */
 /* section .data @ 0x404000 (16 bytes) */
+/* bytes 404008:084040 */

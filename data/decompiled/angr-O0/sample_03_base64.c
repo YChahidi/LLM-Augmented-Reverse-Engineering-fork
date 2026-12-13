@@ -233,4 +233,6 @@ static const char data_402090[] = "YmVhY29uLmMyLXRlc3QudGVzdA==";
 static const char data_4020b0[] = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\UpdaterSvc";
 static const char data_4020ee[] = "[*] Decoded C2: %s / %s\x0a";
 static const char data_402107[] = "[*] Persist at : %s\x0a";
+/* bytes 402000:01 402002:02 */
 /* section .data @ 0x404000 (24 bytes) */
+/* bytes 404008:084040 404010:b02040 */

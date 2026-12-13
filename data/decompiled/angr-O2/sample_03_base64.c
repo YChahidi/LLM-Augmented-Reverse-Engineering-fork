@@ -248,4 +248,6 @@ static const char data_402038[] = "HKCU\\Software\\Microsoft\\Windows\\CurrentVe
 static const char data_402080[] = "YmVhY29uLmMyLXRlc3QudGVzdA==";
 static const char data_4020a0[] = "MjAzLjAuMTEzLjg4";
 static const char data_4020c0[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+/* bytes 402000:01 402002:02 */
 /* section .data @ 0x404000 (16 bytes) */
+/* bytes 404008:084040 */

@@ -138,4 +138,6 @@ static const char data_402004[] = "[*] Exfil to : %s / %s\x0a";
 static const char data_40201c[] = "[*] Persist  : %s\x0a";
 static const char data_402030[] = "198.51.1";
 static const char data_402040[] = "exfil.stack-lab.HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\Useri";
+/* bytes 402000:01 402002:02 */
 /* section .data @ 0x404000 (16 bytes) */
+/* bytes 404008:084040 */

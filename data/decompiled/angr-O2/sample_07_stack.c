@@ -128,4 +128,6 @@ static const char data_402004[] = "[*] C2 beacon : %s / %s\x0a";
 static const char data_40201d[] = "[*] Persist   : %s\x0a";
 static const char data_402038[] = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SysMonitor";
 static const char data_402078[] = "203.0.11c2.stack-test.te";
+/* bytes 402000:01 402002:02 */
 /* section .data @ 0x404000 (16 bytes) */
+/* bytes 404008:084040 */

@@ -110,4 +110,6 @@ static const char data_40201d[] = "OID 1.3.6.1.4.1.311.2.1.21";
 static const char data_402038[] = "mask 255.255.255.0 gw 0.0.0.0 lo 127.0.0.1";
 static const char data_402068[] = "open settings.ini, readme.md, script.py, libfoo.so";
 static const char data_40209b[] = "build v1.2.3.4 at 12.04.2024";
+/* bytes 402000:01 402002:02 */
 /* section .data @ 0x404000 (16 bytes) */
+/* bytes 404008:084040 */

@@ -16,7 +16,7 @@ from ghidra.util.task import ConsoleTaskMonitor
 
 MARKER = "/* ==== DATA APPENDIX: initialized data sections (exported by the decompile step) ==== */"
 DATA_SECTIONS = (".rodata", ".data", ".rdata")
-MAX_ITEM = 1024
+MAX_ITEM = 4096
 
 
 def c_escape(s):
@@ -43,6 +43,7 @@ def utf16_run(data, i):
 
 def render_section(name, base, data):
     lines = ["/* section %s @ 0x%x (%d bytes) */" % (name, base, len(data))]
+    short = []
     i, n = 0, len(data)
     while i < n:
         if data[i] == 0:
@@ -57,16 +58,23 @@ def render_section(name, base, data):
         j = i
         while j < n and data[j] != 0:
             j += 1
+        while j - i > MAX_ITEM:
+            lines.append(_item(base + i, data[i:i + MAX_ITEM]))
+            i += MAX_ITEM
         if j - i >= 4:
-            payload = data[i:min(j, i + MAX_ITEM)]
-            if all((32 <= b < 127) or b in (9, 10, 13) for b in payload):
-                txt = "".join(chr(b) for b in payload)
-                lines.append('static const char data_%x[] = "%s";' % (base + i, c_escape(txt)))
-            else:
-                body = ", ".join("0x%02x" % b for b in payload)
-                lines.append("static const unsigned char data_%x[] = {%s, 0x00};" % (base + i, body))
+            lines.append(_item(base + i, data[i:j]))
+        else:
+            short.append("%x:%s" % (base + i, "".join("%02x" % b for b in data[i:j])))
         i = j
+    for k in range(0, len(short), 12):
+        lines.append("/* bytes " + " ".join(short[k:k + 12]) + " */")
     return lines
+
+
+def _item(addr, payload):
+    if all((32 <= b < 127) or b in (9, 10, 13) for b in payload):
+        return 'static const char data_%x[] = "%s";' % (addr, c_escape("".join(chr(b) for b in payload)))
+    return "static const unsigned char data_%x[] = {%s, 0x00};" % (addr, ", ".join("0x%02x" % b for b in payload))
 
 
 def main():

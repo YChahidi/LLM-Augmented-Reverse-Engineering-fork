@@ -40,12 +40,12 @@ Per red-team sample (decompiled -O2):
 
 | Binary | lines | v1 IoCs | v2 IoCs | v2 values |
 |---|---|---|---|---|
-| base64 | 2459 | 3 | 3 | gnu.org, translationproject.org, www.gnu.org |
-| curl | 2321 | 0 | 1 | curl.se |
-| gzip | 1599 | 2 | 2 | gnu.org, www.gnu.org |
-| nc | 2815 | 1 | 0 |  |
-| wget | 3312 | 6 | 6 | bibnum.bnf.fr, gnu.org, netpreserve.org, savannah.gnu.org, www.gnu.org, xemacs.org |
-| whoami | 3053 | 3 | 3 | gnu.org, translationproject.org, www.gnu.org |
+| base64 | 2462 | 3 | 3 | gnu.org, translationproject.org, www.gnu.org |
+| curl | 2360 | 0 | 1 | curl.se |
+| gzip | 1624 | 2 | 2 | gnu.org, www.gnu.org |
+| nc | 2822 | 1 | 0 |  |
+| wget | 3619 | 6 | 6 | bibnum.bnf.fr, gnu.org, netpreserve.org, savannah.gnu.org, www.gnu.org, xemacs.org |
+| whoami | 3056 | 3 | 3 | gnu.org, translationproject.org, www.gnu.org |
 
 ## C. Anti-hallucination: 12 adversarial LLM answers
 
@@ -70,17 +70,17 @@ Correct decisions: verifier v1 5/12, verifier v2 12/12.
 
 | File | lines | seconds |
 |---|---|---|
-| sample_01_plain.c | 7593 | 0.402 |
-| sample_02_plain.c | 7591 | 0.418 |
-| sample_03_base64.c | 236 | 0.005 |
-| sample_04_base64.c | 234 | 0.008 |
-| sample_05_xor.c | 159 | 0.004 |
-| sample_06_xor.c | 198 | 0.006 |
-| sample_07_stack.c | 132 | 0.003 |
-| sample_08_stack.c | 133 | 0.005 |
-| base64.c | 2459 | 0.16 |
-| curl.c | 2321 | 1.636 |
-| gzip.c | 1599 | 0.12 |
-| nc.c | 2815 | 0.167 |
-| wget.c | 3312 | 1.061 |
-| whoami.c | 3053 | 0.247 |
+| sample_01_plain.c | 7604 | 0.399 |
+| sample_02_plain.c | 7601 | 0.402 |
+| sample_03_base64.c | 238 | 0.005 |
+| sample_04_base64.c | 236 | 0.008 |
+| sample_05_xor.c | 161 | 0.003 |
+| sample_06_xor.c | 200 | 0.006 |
+| sample_07_stack.c | 134 | 0.003 |
+| sample_08_stack.c | 135 | 0.005 |
+| base64.c | 2462 | 0.16 |
+| curl.c | 2360 | 1.635 |
+| gzip.c | 1624 | 0.131 |
+| nc.c | 2822 | 0.171 |
+| wget.c | 3619 | 1.24 |
+| whoami.c | 3056 | 0.245 |

@@ -192,4 +192,6 @@ static const char data_402004[] = "%s %s\x0a";
 static const char data_402020[] = "W1ZOUkVSUxpVAQMaT1hFGUNSREM=";
 static const char data_402040[] = "BQcEGQcZBgYEGQ8F";
 static const char data_402060[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+/* bytes 402000:01 402002:02 */
 /* section .data @ 0x404000 (16 bytes) */
+/* bytes 404008:084040 */

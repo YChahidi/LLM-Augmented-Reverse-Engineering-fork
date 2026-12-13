@@ -154,6 +154,8 @@ void sub_401290(void)
 static const char data_402008[] = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\NetHelper";
 static const char data_402045[] = "[*] Stage2 C2 : %s / %s\x0a";
 static const char data_40205e[] = "[*] Persist   : %s\x0a";
+/* bytes 402000:01 402002:02 */
 /* section .data @ 0x404000 (64 bytes) */
 static const char data_404010[] = "prqlrlssqlss";
 static const char data_404020[] = "16#%'pl#26o1+/l6'16";
+/* bytes 404008:084040 404038:082040 */

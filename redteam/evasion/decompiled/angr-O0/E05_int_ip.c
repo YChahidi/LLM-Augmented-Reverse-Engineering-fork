@@ -166,4 +166,6 @@ void sub_40128c(void)
 
 /* ==== DATA APPENDIX: initialized data sections (exported by the decompile step) ==== */
 /* section .rodata @ 0x402000 (4 bytes) */
+/* bytes 402000:01 402002:02 */
 /* section .data @ 0x404000 (16 bytes) */
+/* bytes 404008:084040 */

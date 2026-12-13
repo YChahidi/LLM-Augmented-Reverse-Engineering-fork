@@ -130,4 +130,6 @@ void sub_401388(void)
 /* section .rodata @ 0x402000 (47 bytes) */
 static const char data_402004[] = "[*] Exfil to : %s / %s\x0a";
 static const char data_40201c[] = "[*] Persist  : %s\x0a";
+/* bytes 402000:01 402002:02 */
 /* section .data @ 0x404000 (16 bytes) */
+/* bytes 404008:084040 */

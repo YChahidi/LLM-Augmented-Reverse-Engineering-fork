@@ -173,4 +173,6 @@ static const char data_402008[] = "Checking updates on %s\x0a";
 static const char data_402020[] = "Contoso Photo Viewer - legitimate image viewer, no network access";
 static const char data_402062[] = "updates.photoviewer-cdn.test";
 static const char data_40207f[] = "%s / 203.0.113.76\x0a";
+/* bytes 402000:01 402002:02 */
 /* section .data @ 0x404000 (16 bytes) */
+/* bytes 404008:084040 */

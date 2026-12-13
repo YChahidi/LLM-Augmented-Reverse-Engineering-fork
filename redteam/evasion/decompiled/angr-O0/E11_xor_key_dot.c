@@ -119,6 +119,8 @@ void sub_4011f4(void)
 /* ==== DATA APPENDIX: initialized data sections (exported by the decompile step) ==== */
 /* section .rodata @ 0x402000 (11 bytes) */
 static const char data_402004[] = "%s %s\x0a";
+/* bytes 402000:01 402002:02 */
 /* section .data @ 0x404000 (45 bytes) */
 static const unsigned char data_404020[] = {0x4a, 0x41, 0x5a, 0x03, 0x45, 0x4b, 0x57, 0x00};
 static const char data_404028[] = "ZK]Z";
+/* bytes 404008:084040 404010:1c1e1d 404014:1e 404016:1f1f1d 40401a:161f */

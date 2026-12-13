@@ -231,4 +231,6 @@ static const char data_402090[] = "ZHJvcC5leGZpbC1sYWIudGVzdA==";
 static const char data_4020c0[] = "SEtMTVxTb2Z0d2FyZVxNaWNyb3NvZnRcV2luZG93c1xDdXJyZW50VmVyc2lvblxSdW5cVGFza0hvc3Rz";
 static const char data_402111[] = "[*] Drop server: %s / %s\x0a";
 static const char data_40212b[] = "[*] Persist at : %s\x0a";
+/* bytes 402000:01 402002:02 */
 /* section .data @ 0x404000 (16 bytes) */
+/* bytes 404008:084040 */

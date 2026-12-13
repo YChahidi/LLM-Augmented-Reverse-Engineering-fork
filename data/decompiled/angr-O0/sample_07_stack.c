@@ -129,4 +129,6 @@ void sub_401274(void)
 static const char data_402008[] = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SysMonitor";
 static const char data_402046[] = "[*] C2 beacon : %s / %s\x0a";
 static const char data_40205f[] = "[*] Persist   : %s\x0a";
+/* bytes 402000:01 402002:02 */
 /* section .data @ 0x404000 (16 bytes) */
+/* bytes 404008:084040 */

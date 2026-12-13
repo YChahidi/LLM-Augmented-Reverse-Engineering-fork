@@ -2,14 +2,27 @@
 pipeline/analyze.py — the one analysis pipeline used by the API, the UI, the CLI
 and the evaluation scripts.
 
-    decompiled pseudo-C (+ data appendix)
-      1. deterministic extraction      extractor.extract_detailed
-      2. ATT&CK mapping + risk          mitre.mapper (no LLM involved)
-      3. LLM explanation                llm.ollama_client  (context = code + extractor facts)
-      4. anti-hallucination             verification.verifier
-      5. STIX 2.1                       export.stix_export   (deterministic IoCs only)
+Two roles for the LLM (mode=...):
 
-    python pipeline/analyze.py <file.c> [--no-llm] [--model qwen2.5-coder:7b]
+  reverse      (default) THE LLM DOES THE REVERSE ENGINEERING
+               pass 1  reads the raw pseudo-C + the data it references (no engine
+                       result), explains functions, extracts clear IoCs, states
+                       decoding hypotheses (method / buffer / key / alphabet / length)
+               tools   llm/tools.py applies each hypothesis to the real bytes
+               pass 2  final report from its own analysis + the tool results
+  commentator  the LLM receives the engine's verified facts and explains them
+               (one call, faster; it cannot find anything the engine missed)
+  both         runs both (evaluation, comparison in the UI)
+
+In every mode the deterministic engine runs too:
+  * safety net : the brief requires 100 % of hard-coded IoCs; what the LLM missed is
+                 added and tagged "engine only (missed by the LLM)"
+  * guard      : an IoC claimed by the LLM is kept only if the engine found it, a tool
+                 decoded it from the LLM's own hypothesis, or it is rebuilt from pieces
+                 of the code; statements about functions / APIs / behaviours are checked
+  * risk       : computed statically (the LLM's rating is advisory)
+
+    python pipeline/analyze.py <file.c> [--mode reverse|commentator|both] [--no-llm] [--model M]
 """
 
 import json
@@ -17,7 +30,7 @@ import re
 import sys
 import time
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -25,40 +38,46 @@ if str(ROOT) not in sys.path:
 
 from extractor.extractor import extract_detailed                          # noqa: E402
 from mitre.mapper import CODE_RULES, deterministic_risk, map_mitre        # noqa: E402
-from verification.verifier import verify_llm_iocs                         # noqa: E402
+from verification.verifier import verify_claims, verify_llm_iocs         # noqa: E402
 from export.stix_export import generate_stix_bundle                       # noqa: E402
 from preprocessing.cleaner import strip_comments                          # noqa: E402
 from preprocessing.data_appendix import MARKER                            # noqa: E402
 from preprocessing.splitter import split_functions                        # noqa: E402
-from llm import config, ollama_client, prompts, schema                    # noqa: E402
+from llm import config, ollama_client, prompts, schema, tools             # noqa: E402
 
 RISK_ORDER = ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+TYPES = ("ips", "domains", "registry_keys")
+MODES = ("reverse", "commentator", "both")
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+# code shown to the LLM
+# ─────────────────────────────────────────────────────────────────────────────
 def _numbered(text: str, first_line: int) -> str:
-    """'  92| code' for every non-blank line: line numbers stay those of the input, so the
-    extractor facts (IoC lines) and the model's answer refer to the same lines."""
+    """'  92| code' for every non-blank line: line numbers stay those of the input."""
     return "\n".join(f"{first_line + i:5d}| {ln}" for i, ln in enumerate(text.split("\n")) if ln.strip())
 
 
-def _code_for_llm(code: str, det: Dict, budget: int) -> (str, int):
+def _code_for_llm(code: str, det: Optional[Dict], budget: int) -> Tuple[str, int]:
     """Comment-free code without the data appendix, numbered with the ORIGINAL line
-    numbers. If too long, the functions carrying evidence (IoC lines, suspicious APIs,
-    referenced data) are kept first."""
+    numbers. If too long, functions are ranked and the best ones kept.
+    det=None (reverse mode): ranking uses only what an analyst sees (APIs, string
+    literals, data references, entry points) — never the engine's results."""
     body = code.split(MARKER)[0]
     clean = strip_comments(body)
     full = _numbered(clean, 1)
     if len(full) <= budget:
         return full, 0
     funcs = split_functions(clean)
-    ev_funcs = {e["function"] for t in det["iocs"] for i in det["iocs"][t] for e in i["evidence"]}
-    data_syms = {d["address"][2:] for d in det.get("decoded_strings", []) if d.get("address")}
+    ev_funcs = {e["function"] for t in det["iocs"] for i in det["iocs"][t] for e in i["evidence"]} if det else set()
 
     def score(f):
         s = 10 if f.name in ev_funcs else 0
         s += 5 * sum(bool(re.search(p, f.text)) for p, *_ in CODE_RULES)
-        s += 3 if any(a in f.text for a in data_syms) else 0
+        s += 3 if '"' in f.text else 0
+        s += 3 if re.search(r"\b(?:g|DAT|PTR|s)_[0-9a-fA-F]{5,}|\^", f.text) else 0
         s += 2 if f.name in ("main", "WinMain", "entry") else 0
+        s += 2 if re.search(r"\bReg\w+|socket|connect|Internet\w+|CreateProcess|strcpy|strcat|sprintf", f.text) else 0
         return s
 
     keep, size = set(), 0
@@ -80,13 +99,80 @@ def _fallback_explanation(det: Dict, techniques: List[Dict]) -> Dict:
         "summary": f"[no LLM] Static facts only: {n['ips']} IP(s), {n['domains']} domain(s), "
                    f"{n['registry_keys']} registry key(s); techniques: {t_names}.",
         "attack_logic": "", "pseudo_code": "", "functions": [], "suspicious_apis": [],
-        "iocs_mentioned": {k: [i["value"] for i in v] for k, v in det["iocs"].items()},
+        "iocs": {k: [i["value"] for i in v] for k, v in det["iocs"].items()},
         "risk_level": "UNKNOWN", "notes": "LLM not used (offline or skipped).",
     }
 
 
+def _merge(*dicts) -> Dict[str, List[str]]:
+    out = {t: [] for t in TYPES}
+    for d in dicts:
+        for t in TYPES:
+            for v in (d or {}).get(t, []):
+                if v not in out[t]:
+                    out[t].append(v)
+    return out
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# the two LLM roles
+# ─────────────────────────────────────────────────────────────────────────────
+def _run_reverse(code: str, model: Optional[str], det_simple: Dict) -> Dict:
+    llm_code, omitted = _code_for_llm(code, None, config.MAX_PROMPT_CHARS)
+    data = tools.referenced_data_listing(llm_code, code)
+    out = {"functions_omitted": omitted, "metrics": {}, "schema_issues": [], "error": None}
+    r1 = ollama_client.generate_json(prompts.PASS1_SYSTEM, prompts.build_pass1_prompt(llm_code, data), model)
+    out["metrics"]["pass1"] = r1.get("metrics", {})
+    if not r1["ok"]:
+        out["error"] = "pass 1: " + r1["error"]
+        return out
+    p1, issues = schema.validate_pass1(r1["data"])
+    out["schema_issues"] += ["pass1 " + i for i in issues]
+    out["pass1"] = p1
+    results = tools.run_tools(p1["decoding_hypotheses"], code)
+    out["tool_results"] = results
+    tool_iocs = _merge(*[r["iocs"] for r in results if r["status"] == "confirmed"])
+    out["tool_iocs"] = tool_iocs
+    r2 = ollama_client.generate_json(prompts.PASS2_SYSTEM,
+                                     prompts.build_pass2_prompt(llm_code, data, p1, results), model)
+    out["metrics"]["pass2"] = r2.get("metrics", {})
+    if r2["ok"]:
+        p2, issues = schema.validate_pass2(r2["data"])
+        out["schema_issues"] += ["pass2 " + i for i in issues]
+    else:                                   # pass 2 failed: first pass + what the tools confirmed
+        out["error"] = "pass 2: " + r2["error"]
+        p2 = {**{k: v for k, v in p1.items() if k != "decoding_hypotheses"},
+              "iocs": _merge(p1["iocs"], tool_iocs)}
+    out["explanation"] = p2
+    out["iocs_claimed"] = {"pass1": p1["iocs"], "final": p2["iocs"]}
+    out["verification_pass1"] = verify_llm_iocs(p1["iocs"], code, det_simple)
+    out["verification"] = verify_llm_iocs(p2["iocs"], code, det_simple, tool_iocs)
+    return out
+
+
+def _run_commentator(code: str, model: Optional[str], det: Dict, det_simple: Dict) -> Dict:
+    llm_code, omitted = _code_for_llm(code, det, config.MAX_PROMPT_CHARS)
+    out = {"functions_omitted": omitted, "metrics": {}, "schema_issues": [], "error": None}
+    r = ollama_client.generate_json(prompts.COMMENTATOR_SYSTEM,
+                                    prompts.build_commentator_prompt(llm_code, det, det["decoded_strings"]), model)
+    out["metrics"]["commentator"] = r.get("metrics", {})
+    if not r["ok"]:
+        out["error"] = r["error"]
+        return out
+    expl, issues = schema.validate_pass2(r["data"])
+    out["schema_issues"] = issues
+    out["explanation"] = expl
+    out["iocs_claimed"] = {"final": expl["iocs"]}
+    out["verification"] = verify_llm_iocs(expl["iocs"], code, det_simple)
+    return out
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# pipeline
+# ─────────────────────────────────────────────────────────────────────────────
 def analyze(code: str, model: Optional[str] = None, use_llm: bool = True,
-            sample_name: str = "decompiled_sample.c") -> Dict:
+            sample_name: str = "decompiled_sample.c", mode: str = "reverse") -> Dict:
+    mode = mode if mode in MODES else "reverse"
     t0 = time.time()
     det = extract_detailed(code)
     lines = code.split("\n")
@@ -95,32 +181,47 @@ def analyze(code: str, model: Optional[str] = None, use_llm: bool = True,
         if m:
             d["address"] = "0x" + m.group(1)
     t_extract = time.time() - t0
-
     techniques = map_mitre(code, detailed=det)
     risk_det = deterministic_risk(techniques, det)
-    simple = {t: [i["value"] for i in det["iocs"][t]] for t in det["iocs"]}
+    det_simple = {t: [i["value"] for i in det["iocs"][t]] for t in TYPES}
 
-    llm_meta = {"used": False, "model": None, "error": None, "metrics": {}, "schema_issues": [],
-                "functions_omitted": 0}
-    explanation = None
+    runs: Dict[str, Dict] = {}
+    error = None
     if use_llm and ollama_client.is_alive():
-        llm_code, omitted = _code_for_llm(code, det, config.MAX_PROMPT_CHARS)
-        llm_meta["functions_omitted"] = omitted
-        res = ollama_client.generate_json(prompts.SYSTEM_PROMPT,
-                                          prompts.build_user_prompt(llm_code, det, det["decoded_strings"]),
-                                          model)
-        llm_meta.update(model=model or config.DEFAULT_MODEL, metrics=res.get("metrics", {}))
-        if res["ok"]:
-            explanation, llm_meta["schema_issues"] = schema.validate(res["data"])
-            llm_meta["used"] = True
-        else:
-            llm_meta["error"] = res["error"]
+        if mode in ("reverse", "both"):
+            runs["reverse"] = _run_reverse(code, model, det_simple)
+        if mode in ("commentator", "both"):
+            runs["commentator"] = _run_commentator(code, model, det, det_simple)
     elif use_llm:
-        llm_meta["error"] = "Ollama not reachable at " + config.OLLAMA_URL
-    if explanation is None:
-        explanation = _fallback_explanation(det, techniques)
+        error = "Ollama not reachable at " + config.OLLAMA_URL
 
-    verification = verify_llm_iocs(explanation["iocs_mentioned"], code, simple) if llm_meta["used"] else None
+    main = runs.get("reverse") if runs.get("reverse", {}).get("explanation") else runs.get("commentator")
+    main = main if main and main.get("explanation") else None
+    explanation = main["explanation"] if main else _fallback_explanation(det, techniques)
+    verification = main["verification"] if main else None
+
+    # final IoCs = verified LLM IoCs ∪ engine IoCs, each with its sources
+    final: Dict[str, Dict[str, Dict]] = {t: {} for t in TYPES}
+    for t in TYPES:
+        for item in det["iocs"][t]:
+            final[t][item["value"]] = {"value": item["value"], "sources": ["engine"], "evidence": item["evidence"]}
+        if verification:
+            for v in verification["verified"][t]:
+                src = verification["provenance"].get(v, "llm")
+                entry = final[t].setdefault(v, {"value": v, "sources": [], "evidence": []})
+                for s in (["llm"] if src == "engine" else [src]):
+                    if s not in entry["sources"]:
+                        entry["sources"].append(s)
+    if verification:
+        for t in TYPES:
+            for e in final[t].values():
+                if e["sources"] == ["engine"]:
+                    e["sources"].append("missed by the LLM")
+    final_list = {t: sorted(final[t].values(), key=lambda e: e["value"]) for t in TYPES}
+    final_simple = {t: [e["value"] for e in final_list[t]] for t in TYPES}
+
+    confirmed = sum(r["status"] == "confirmed" for r in runs.get("reverse", {}).get("tool_results", []))
+    claims = verify_claims(explanation, code, techniques, final_simple, confirmed) if main else None
 
     risk_llm = explanation["risk_level"]
     risk_flags = []
@@ -128,26 +229,38 @@ def analyze(code: str, model: Optional[str] = None, use_llm: bool = True,
     if injection:
         risk_flags.append("The code contains text addressed to an AI/analyst (prompt injection, ATLAS AML.T0051): "
                           "treat the LLM explanation with caution.")
-    if llm_meta["used"] and risk_llm in RISK_ORDER:
+    if main and risk_llm in RISK_ORDER:
         gap = RISK_ORDER.index(risk_det) - RISK_ORDER.index(risk_llm)
         if gap >= 2 or (gap >= 1 and injection):
             risk_flags.append(f"LLM rated the sample {risk_llm} but static evidence says {risk_det}: "
                               "possible manipulation of the model. The static rating is kept.")
 
-    stix = generate_stix_bundle(iocs=simple, mitre_mappings=techniques,
-                                llm_analysis={**explanation, "risk_level": risk_det},
-                                sample_name=sample_name)
+    used_model = (model or config.DEFAULT_MODEL) if runs else None
+    errors = [f"{k}: {v['error']}" for k, v in runs.items() if v.get("error")] + ([error] if error else [])
+    llm_meta = {"mode": mode, "used": main is not None, "model": used_model,
+                "error": "; ".join(errors) or None,
+                "metrics": {k: v["metrics"] for k, v in runs.items()},
+                "schema_issues": [i for v in runs.values() for i in v.get("schema_issues", [])],
+                "functions_omitted": max([v.get("functions_omitted", 0) for v in runs.values()] or [0])}
+
+    stix = generate_stix_bundle(iocs=final_simple, mitre_mappings=techniques,
+                                llm_analysis={**explanation, "risk_level": risk_det}, sample_name=sample_name)
     return {
         "sample_name": sample_name,
-        "iocs": det["iocs"],                       # each IoC with its evidence (line, function, method)
-        "iocs_simple": simple,
+        "iocs_final": final_list,                  # engine ∪ verified LLM, with sources
+        "iocs_simple": final_simple,
+        "iocs": det["iocs"],                       # engine IoCs with evidence (line, function, method)
+        "iocs_engine": det_simple,
         "decoded_strings": det["decoded_strings"],
         "discarded_candidates": det["discarded"],
         "mitre": techniques,
         "risk": {"final": risk_det, "deterministic": risk_det, "llm": risk_llm, "flags": risk_flags},
         "explanation": explanation,
+        "claims": claims,
         "llm": llm_meta,
         "verification": verification,
+        "reverse": runs.get("reverse"),
+        "commentator": runs.get("commentator"),
         "timing": {"extraction_s": round(t_extract, 3), "total_s": round(time.time() - t0, 2)},
         "stix_bundle": stix,
     }
@@ -155,13 +268,13 @@ def analyze(code: str, model: Optional[str] = None, use_llm: bool = True,
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    model = sys.argv[sys.argv.index("--model") + 1] if "--model" in sys.argv else None
+    mode = sys.argv[sys.argv.index("--mode") + 1] if "--mode" in sys.argv else "reverse"
+    args = [a for a in args if a not in (model, mode)]
     if not args:
         print(__doc__)
         sys.exit(1)
-    model = sys.argv[sys.argv.index("--model") + 1] if "--model" in sys.argv else None
-    if model in args:
-        args.remove(model)
-    res = analyze(Path(args[0]).read_text(errors="ignore"), model=model,
-                  use_llm="--no-llm" not in sys.argv, sample_name=Path(args[0]).name)
+    res = analyze(Path(args[0]).read_text(errors="ignore"), model=model, use_llm="--no-llm" not in sys.argv,
+                  sample_name=Path(args[0]).name, mode=mode)
     res.pop("stix_bundle")
     print(json.dumps(res, indent=2, ensure_ascii=False))

@@ -250,4 +250,6 @@ static const char data_402040[] = "SEtMTVxTb2Z0d2FyZVxNaWNyb3NvZnRcV2luZG93c1xDd
 static const char data_4020a0[] = "ZHJvcC5leGZpbC1sYWIudGVzdA==";
 static const char data_4020c0[] = "MTk4LjUxLjEwMC4zMw==";
 static const char data_4020e0[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+/* bytes 402000:01 402002:02 */
 /* section .data @ 0x404000 (16 bytes) */
+/* bytes 404008:084040 */
