@@ -221,7 +221,7 @@ docker-compose up --build
 
 # Or run standalone
 docker build -t llm-reveng .
-docker run -p 8000:8000 -p 8501:8501 llm-reveng
+docker run -p 127.0.0.1:8000:8000 -p 127.0.0.1:8501:8501 llm-reveng   # loopback only: no authentication
 ```
 
 ### Running Locally
@@ -234,7 +234,7 @@ ollama serve
 uvicorn api.main:app --host 127.0.0.1 --port 8000 --reload
 
 # Start the Streamlit UI (in a separate terminal)
-streamlit run ui/app.py --server.port 8501
+streamlit run ui/app.py --server.port 8501 --server.address 127.0.0.1
 ```
 
 ---

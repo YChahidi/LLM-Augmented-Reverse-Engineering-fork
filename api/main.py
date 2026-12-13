@@ -35,7 +35,10 @@ app = FastAPI(
                 "verification, ATT&CK mapping and STIX 2.1 export for decompiled code.",
     version="3.0.0",
 )
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+# Only the local dashboard may call the API from a browser (override with ALLOWED_ORIGINS="a,b")
+import os  # noqa: E402
+ALLOWED_ORIGINS = os.environ.get("ALLOWED_ORIGINS", "http://localhost:8501,http://127.0.0.1:8501").split(",")
+app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET", "POST"], allow_headers=["*"])
 
 
 class AnalyzeRequest(BaseModel):
