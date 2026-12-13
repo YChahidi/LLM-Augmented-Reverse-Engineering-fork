@@ -95,6 +95,10 @@ else:
     st.sidebar.warning("🟡 Ollama: offline — deterministic analysis only")
 selected_model = st.sidebar.text_input("Ollama model", value=config.DEFAULT_MODEL)
 use_llm = st.sidebar.checkbox("Use the LLM", value=ollama_online)
+MODE_LABELS = {"Reverse engineer — the LLM reverses the code (2 passes + tools)": "reverse",
+               "Commentator — the LLM explains the engine's findings (1 call)": "commentator",
+               "Both (comparison)": "both"}
+mode = MODE_LABELS[st.sidebar.radio("LLM role", list(MODE_LABELS))]
 
 st.sidebar.markdown("---")
 st.sidebar.subheader("📁 Load a sample")
@@ -138,58 +142,73 @@ code_input = st.text_area("Decompiled pseudo-C (Ghidra / angr, with data appendi
 if st.button("🚀 Analyze", type="primary"):
     with st.spinner("Running the pipeline..."):
         st.session_state["result"] = analyze(code_input, model=selected_model, use_llm=use_llm,
-                                             sample_name=sample_label)
+                                             sample_name=sample_label, mode=mode)
 
 if "result" in st.session_state:
     r = st.session_state["result"]
-    simple, ex, meta, v = r["iocs_simple"], r["explanation"], r["llm"], r["verification"]
+    simple, ex, meta, v, rev, com = (r["iocs_simple"], r["explanation"], r["llm"], r["verification"],
+                                     r["reverse"], r["commentator"])
     st.markdown("---")
     m1, m2, m3, m4, m5 = st.columns(5)
     m1.metric("🎯 IoCs", sum(len(x) for x in simple.values()))
-    m2.metric("🛡️ Risk (static)", r["risk"]["final"],
+    llm_new = sum(1 for t in r["iocs_final"] for e in r["iocs_final"][t] if "engine" not in e["sources"])
+    m2.metric("🧠 Found by the LLM only", llm_new)
+    m3.metric("🚫 Hallucinations blocked", (v["total_hallucinated"] if v else 0) +
+              (r["claims"]["n_unsupported"] if r["claims"] else 0))
+    m4.metric("🛡️ Risk (static)", r["risk"]["final"],
               delta=f"LLM: {r['risk']['llm']}" if meta["used"] else None, delta_color="off")
-    m3.metric("🚫 Hallucinations blocked", v["total_hallucinated"] if v else 0)
-    m4.metric("🗺️ Techniques", len(r["mitre"]))
     m5.metric("⏱️ Time", f"{r['timing']['total_s']} s")
+    if meta["error"]:
+        st.caption("LLM: " + meta["error"])
     for f in r["risk"]["flags"]:
         st.warning("⚠️ " + f)
 
-    t_ioc, t_ev, t_llm, t_ver, t_mitre, t_exp = st.tabs([
-        "🎯 IoCs", "🔎 Evidence & decoded strings", "🤖 LLM explanation",
-        "🛡️ Anti-hallucination audit", "🗺️ MITRE ATT&CK", "📦 Export"])
+    t_ioc, t_rev, t_llm, t_ver, t_ev, t_mitre, t_exp = st.tabs([
+        "🎯 IoCs", "🧠 LLM reverse engineering", "📝 Explanation", "🛡️ Verification",
+        "🔎 Engine evidence", "🗺️ MITRE ATT&CK", "📦 Export"])
 
+    SRC = {"engine": "🔧 engine", "llm": "🧠 LLM", "llm+tool": "🧠 LLM + 🔧 tool",
+           "llm, rebuilt from pieces": "🧠 LLM (rebuilt from pieces)", "missed by the LLM": "⚠️ missed by the LLM"}
     with t_ioc:
         cols = st.columns(3)
         for col, (key, title, icon) in zip(cols, [("ips", "IP addresses", "📡"), ("domains", "Domains", "🌍"),
                                                    ("registry_keys", "Registry keys", "🔑")]):
             with col:
                 st.markdown(f"#### {title}")
-                if not r["iocs"][key]:
+                if not r["iocs_final"][key]:
                     st.info("None")
-                for i in r["iocs"][key]:
-                    lines = ", ".join(str(e["line"]) for e in i["evidence"])
-                    methods = ", ".join(sorted({e["method"] for e in i["evidence"]}))
-                    st.markdown(f"<span class='ioc-pill'>{icon} {i['value']}</span>", unsafe_allow_html=True)
-                    st.caption(f"line(s) {lines} · {methods}")
+                for e in r["iocs_final"][key]:
+                    st.markdown(f"<span class='ioc-pill'>{icon} {e['value']}</span>", unsafe_allow_html=True)
+                    lines = ", ".join(str(x["line"]) for x in e["evidence"])
+                    st.caption(" · ".join(SRC.get(s_, s_) for s_ in e["sources"]) + (f" · line(s) {lines}" if lines else ""))
 
-    with t_ev:
-        st.subheader("Where each IoC comes from")
-        rows = [{"type": t, "value": i["value"], "line": e["line"], "function": e["function"],
-                 "method": e["method"], "detail": e["detail"]}
-                for t in r["iocs"] for i in r["iocs"][t] for e in i["evidence"]]
-        st.dataframe(rows, use_container_width=True)
-        st.subheader("Strings recovered by decoding (not readable in the code as-is)")
-        st.dataframe(r["decoded_strings"], use_container_width=True)
-        if r["discarded_candidates"]:
-            st.subheader("Discarded candidates (false-positive filter)")
-            st.dataframe(r["discarded_candidates"], use_container_width=True)
+    with t_rev:
+        if not rev or not rev.get("pass1"):
+            st.info("Reverse mode not run (choose 'Reverse engineer' or 'Both' with the LLM on).")
+        else:
+            st.markdown("##### 1. What the LLM understood (pass 1, raw code only)")
+            st.write(rev["pass1"]["summary"])
+            st.markdown("##### 2. Its decoding hypotheses, tested by the tools on the real bytes")
+            for t in rev["tool_results"]:
+                h = {k: x for k, x in t["hypothesis"].items() if x not in (None, "")}
+                ok = t["status"] == "confirmed"
+                box = st.success if ok else st.error
+                box(f"{'✅' if ok else '❌'} {h.get('method')} on `{h.get('target')}`"
+                    + (f" key `{h.get('key') or h.get('key_ref')}`" if h.get('key') or h.get('key_ref') else "")
+                    + (f" → **{', '.join(t['decoded'])}**" if t["decoded"] else "") + f" — {t['reason']}")
+                if h.get("reason"):
+                    st.caption("LLM's reasoning: " + str(h["reason"]))
+            if not rev["tool_results"]:
+                st.caption("The LLM proposed no decoding.")
+            st.markdown("##### 3. IoCs claimed")
+            c1, c2 = st.columns(2)
+            c1.markdown("**Pass 1 (alone)**")
+            c1.json(rev["iocs_claimed"]["pass1"])
+            c2.markdown("**Pass 2 (with tool results)**")
+            c2.json(rev["iocs_claimed"]["final"])
 
     with t_llm:
-        st.markdown(f"**Engine:** `{meta['model'] if meta['used'] else 'none — ' + (meta['error'] or 'LLM disabled')}`")
-        if meta["used"]:
-            st.caption(f"{meta['metrics'].get('wall_s')} s · prompt {meta['metrics'].get('prompt_tokens')} tok · "
-                       f"output {meta['metrics'].get('output_tokens')} tok · {meta['functions_omitted']} function(s) "
-                       f"left out of the prompt")
+        st.markdown(f"**Engine:** `{(meta['model'] + ' — ' + meta['mode']) if meta['used'] else 'none'}`")
         st.markdown("##### Summary")
         st.write(ex["summary"])
         if ex["attack_logic"]:
@@ -202,10 +221,14 @@ if "result" in st.session_state:
             st.markdown("##### Suspicious APIs")
             st.markdown(" ".join(f"`{a}`" for a in ex["suspicious_apis"]))
         if ex["pseudo_code"]:
-            st.markdown("##### Cleaned pseudo-code")
+            st.markdown("##### Documented pseudo-code")
             st.code(ex["pseudo_code"], language="c")
         if ex["notes"]:
             st.info(ex["notes"])
+        if com and com.get("explanation") and rev and rev.get("explanation"):
+            with st.expander("Commentator's explanation (for comparison)"):
+                st.write(com["explanation"]["summary"])
+                st.write(com["explanation"]["attack_logic"])
         if meta["schema_issues"]:
             st.caption("Schema corrections: " + "; ".join(meta["schema_issues"]))
 
@@ -213,17 +236,30 @@ if "result" in st.session_state:
         if v is None:
             st.info("No LLM output to verify.")
         else:
+            st.markdown("##### IoCs claimed by the LLM")
             if not v["rejections"]:
-                st.success("✅ Every IoC claimed by the LLM is an extracted IoC.")
+                st.success("✅ Every IoC claimed by the LLM is backed by the engine, a tool or the code.")
             for rej in v["rejections"]:
                 st.error(f"❌ {rej['type']}: `{rej['value']}` — {rej['reason']}")
             for t, vals in v["unverifiable"].items():
                 for val in vals:
                     st.warning(f"🔍 needs review ({t}): `{val}`")
-            st.markdown("##### Confirmed by the extractor")
-            st.json(v["verified"])
-            st.markdown("##### Extracted but not mentioned by the LLM")
-            st.json(v["missed_by_llm"])
+        if r["claims"]:
+            c = r["claims"]
+            st.markdown(f"##### Statements about the code — {c['n_unsupported']} unsupported out of {c['n_claims']}")
+            st.dataframe(c["claims"], use_container_width=True)
+
+    with t_ev:
+        rows = [{"type": t, "value": i["value"], "line": e["line"], "function": e["function"],
+                 "method": e["method"], "detail": e["detail"]}
+                for t in r["iocs"] for i in r["iocs"][t] for e in i["evidence"]]
+        st.subheader("Deterministic engine: where each IoC comes from")
+        st.dataframe(rows, use_container_width=True)
+        st.subheader("Strings the engine decoded")
+        st.dataframe(r["decoded_strings"], use_container_width=True)
+        if r["discarded_candidates"]:
+            st.subheader("Discarded candidates (false-positive filter)")
+            st.dataframe(r["discarded_candidates"], use_container_width=True)
 
     with t_mitre:
         if not r["mitre"]:

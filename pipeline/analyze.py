@@ -220,7 +220,28 @@ def analyze(code: str, model: Optional[str] = None, use_llm: bool = True,
     final_list = {t: sorted(final[t].values(), key=lambda e: e["value"]) for t in TYPES}
     final_simple = {t: [e["value"] for e in final_list[t]] for t in TYPES}
 
-    confirmed = sum(r["status"] == "confirmed" for r in runs.get("reverse", {}).get("tool_results", []))
+    # IoCs the LLM added (confirmed by a tool or rebuilt from pieces) also count for ATT&CK and risk
+    tool_results = runs.get("reverse", {}).get("tool_results", [])
+    added = {t: [e for e in final_list[t] if "engine" not in e["sources"]] for t in TYPES}
+    if any(added.values()):
+        method_of = {}
+        for tr in tool_results:
+            if tr["status"] == "confirmed":
+                m = {"base64": "base64", "base64_custom": "base64", "base64_xor": "base64",
+                     "stack_string": "stack"}.get(tr["method"], tr["method"])
+                line = int((re.match(r"\s*(\d+)", str(tr["hypothesis"].get("lines") or "")) or [0, 0])[1] or 0)
+                for t in TYPES:
+                    for val in tr["iocs"].get(t, []):
+                        method_of[val] = (m, line)
+        det_plus = {"iocs": {t: det["iocs"][t] + [
+            {"value": e["value"], "evidence": [{"line": method_of.get(e["value"], ("llm", 0))[1],
+                                               "method": method_of.get(e["value"], ("llm", 0))[0],
+                                               "detail": "found by the LLM", "function": ""}]}
+            for e in added[t]] for t in TYPES}}
+        techniques = map_mitre(code, detailed=det_plus)
+        risk_det = deterministic_risk(techniques, det_plus)
+
+    confirmed = sum(r["status"] == "confirmed" for r in tool_results)
     claims = verify_claims(explanation, code, techniques, final_simple, confirmed) if main else None
 
     risk_llm = explanation["risk_level"]

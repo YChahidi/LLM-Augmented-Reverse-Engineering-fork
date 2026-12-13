@@ -33,7 +33,7 @@ app = FastAPI(
     title="LLM-Augmented Reverse Engineering API",
     description="Deterministic IoC extraction with evidence, LLM explanation, anti-hallucination "
                 "verification, ATT&CK mapping and STIX 2.1 export for decompiled code.",
-    version="2.0.0",
+    version="3.0.0",
 )
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
@@ -43,6 +43,8 @@ class AnalyzeRequest(BaseModel):
     model: Optional[str] = Field(default=DEFAULT_MODEL, description="Ollama model name")
     sample_name: Optional[str] = Field(default="decompiled_sample.c")
     skip_llm: Optional[bool] = Field(default=False, description="Deterministic analysis only")
+    mode: Optional[str] = Field(default="reverse", description="reverse (LLM does the RE, 2 passes + tools) | "
+                                                                "commentator (LLM explains the engine's facts) | both")
 
 
 class IocResponse(BaseModel):
@@ -75,6 +77,7 @@ class LlmAnalysis(BaseModel):
 class AnalyzeResponse(BaseModel):
     sample_name: str
     iocs: IocResponse
+    iocs_final: Dict[str, Any]
     ioc_evidence: Dict[str, Any]
     decoded_strings: List[Dict[str, Any]]
     discarded_candidates: List[Dict[str, Any]]
@@ -83,6 +86,9 @@ class AnalyzeResponse(BaseModel):
     llm_analysis: LlmAnalysis
     llm_meta: Dict[str, Any]
     verification: Optional[Dict[str, Any]]
+    claims: Optional[Dict[str, Any]]
+    reverse: Optional[Dict[str, Any]]
+    commentator: Optional[Dict[str, Any]]
     timing: Dict[str, Any]
     stix_bundle: Dict[str, Any]
 
@@ -93,7 +99,7 @@ def check_ollama_alive(base_url: str = OLLAMA_URL) -> bool:   # kept for v1 call
 
 @app.get("/health", tags=["System"])
 def health_check():
-    return {"status": "healthy", "service": "LLM-Augmented Reverse Engineering API", "version": "2.0.0",
+    return {"status": "healthy", "service": "LLM-Augmented Reverse Engineering API", "version": "3.0.0",
             "ollama_connected": ollama_client.is_alive(), "ollama_endpoint": OLLAMA_URL,
             "default_model": DEFAULT_MODEL}
 
@@ -134,14 +140,16 @@ def analyze_code(req: AnalyzeRequest):
     if len(code) > 5_000_000:
         raise HTTPException(status_code=413, detail="Code payload too large (5 MB max).")
     r = analyze(code, model=req.model, use_llm=not req.skip_llm,
-                sample_name=req.sample_name or "decompiled_sample.c")
+                sample_name=req.sample_name or "decompiled_sample.c", mode=req.mode or "reverse")
     ex, meta = r["explanation"], r["llm"]
     flags = (r["verification"] or {}).get("hallucination_flags", []) + r["risk"]["flags"]
-    used = meta["model"] if meta["used"] else f"deterministic only ({meta['error'] or 'LLM skipped'})"
+    used = (f"{meta['model']} ({meta['mode']})" if meta["used"]
+            else f"deterministic only ({meta['error'] or 'LLM skipped'})")
     return AnalyzeResponse(
         sample_name=r["sample_name"],
         iocs=IocResponse(ip_addresses=r["iocs_simple"]["ips"], domains=r["iocs_simple"]["domains"],
                          registry_keys=r["iocs_simple"]["registry_keys"]),
+        iocs_final=r["iocs_final"],
         ioc_evidence=r["iocs"],
         decoded_strings=r["decoded_strings"],
         discarded_candidates=r["discarded_candidates"],
@@ -154,6 +162,9 @@ def analyze_code(req: AnalyzeRequest):
                                  ollama_online=ollama_client.is_alive()),
         llm_meta={k: v for k, v in meta.items()},
         verification=r["verification"],
+        claims=r["claims"],
+        reverse=r["reverse"],
+        commentator=r["commentator"],
         timing=r["timing"],
         stix_bundle=r["stix_bundle"],
     )

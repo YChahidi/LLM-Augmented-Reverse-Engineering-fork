@@ -42,9 +42,9 @@
 
 **LLM-Augmented Reverse Engineering** is a tool designed to assist SOC analysts and CERT teams in analyzing decompiled malware. It combines **deterministic extraction** with **LLM-powered semantic analysis** to:
 
-1. **Extract IoCs** (IP addresses, domains, registry keys) with guaranteed 100% recall
-2. **Explain code logic** by generating documented pseudo-code and summaries
-3. **Block hallucinations** by cross-verifying every LLM output against the raw source code
+1. **Reverse-engineer with the LLM**: it reads the raw decompiled code, explains every function, and states how each obfuscated buffer is encoded; deterministic tools apply its hypotheses to the real bytes
+2. **Extract IoCs** (IP addresses, domains, registry keys): what the LLM recovers + a deterministic engine as safety net (100% of hard-coded IoCs required)
+3. **Block hallucinations**: every IoC and every statement about functions, lines, APIs and behaviours is checked against the code
 4. **Map behaviors** to the MITRE ATT&CK framework automatically
 5. **Export results** in JSON and STIX formats for SIEM/MISP integration
 
@@ -60,50 +60,33 @@ Reverse engineering a malware sample takes **hours of manual work** and requires
 
 ## 🏗 Architecture
 
-The pipeline combines deterministic methods with LLM analysis so that reliability never depends on the model alone:
+The LLM is the reverse engineer; the deterministic code is its toolbox and its referee.
 
 ```
-                         ┌─────────────────────────┐
-                         │   Decompiled C Code      │
-                         │   (Ghidra pseudo-C)      │
-                         └────────────┬─────────────┘
-                                      │
-                         ┌────────────▼─────────────┐
-                         │  1. PREPROCESSING         │
-                         │  • Function splitting      │
-                         │  • Artifact cleanup        │
-                         │  • Stack string rebuild    │
-                         │  • XOR / Base64 decode     │
-                         └─────┬──────────────┬──────┘
-                               │              │
-                    Raw code   │              │  Cleaned code
-                    + decoded  │              │
-                    strings    │              │
-                               │              │
-              ┌────────────────▼──┐    ┌──────▼──────────────┐
-              │ 2. DETERMINISTIC   │    │ 3. LLM ANALYSIS     │
-              │    EXTRACTOR       │    │    (Ollama)          │
-              │ • Regex: IPs,      │    │ • Semantic explain   │
-              │   domains,         │    │ • Pseudo-code gen    │
-              │   registry keys    │    │ • JSON-constrained   │
-              └────────┬──────────┘    └──────┬──────────────┘
-                       │                      │
-                       │         ┌────────────▼─────────────┐
-                       │         │ 4. ANTI-HALLUCINATION     │
-                       │         │ • Cross-check vs raw code │
-                       │         │ • Found → ✅ confirmed     │
-                       │         │ • Not found → ❌ rejected  │
-                       │         └────────────┬─────────────┘
-                       │                      │
-                       └──────────┬───────────┘
-                                  │
-                     ┌────────────▼─────────────┐
-                     │ 5. STRUCTURED OUTPUT      │
-                     │ • Human-readable report    │
-                     │ • JSON / STIX export       │
-                     │ • MITRE ATT&CK mapping     │
-                     └──────────────────────────┘
+ binary ──► compile/strip ──► decompiler (Ghidra / angr) ──► pseudo-C + data appendix (memory map)
+                                                                    │
+         ┌──────────────────────────────────────────────────────────┼─────────────────────────┐
+         │ LLM REVERSE ENGINEER (mode "reverse", default)            │ DETERMINISTIC ENGINE     │
+         │                                                           │ (runs in every mode)     │
+         │ pass 1  raw code + referenced data, NO engine result      │ literals, Base64, XOR,   │
+         │         → functions, clear IoCs, decoding hypotheses      │ stack strings, int IPs,  │
+         │           ("XOR key 0x2e on g_404010, 12 bytes")          │ registry API calls       │
+         │ tools   apply each hypothesis to the real bytes           │                          │
+         │         → confirmed / rejected (+ reason)                 │                          │
+         │ pass 2  final report with the decoded values              │                          │
+         └───────────────┬───────────────────────────────────────────┴────────────┬────────────┘
+                         ▼                                                        ▼
+        VERIFIER  an LLM IoC is kept if the engine found it, a tool decoded it,    SAFETY NET
+                  or it is rebuilt from pieces of the code; claims about           what the LLM missed
+                  functions / lines / APIs / behaviours are checked                is added and tagged
+                         ▼
+        REPORT    IoCs with their source (LLM, LLM + tool, engine) · ATT&CK + ATLAS · static risk · STIX 2.1
 ```
+
+**Commentator mode** (`mode="commentator"`) keeps the first design: the LLM receives the
+engine's facts and explains them (one call, faster, cannot discover anything new).
+`mode="both"` runs the two roles side by side; `eval/eval_llm.py` compares engine alone,
+commentator, LLM alone (pass 1), LLM + tools, and the full system.
 
 ---
 
@@ -363,8 +346,16 @@ type-confused, comment-only, JSON-escaped...): verifier v1 decides 5/12 correctl
 **Speed** — deterministic pipeline: < 0.5 s per synthetic sample, ≈ 2.5 s on a 2 300-line
 decompiled `curl`. The LLM call comes on top (measured by `eval/eval_llm.py`).
 
-**LLM metrics** (summary quality rubric, hallucination rate, latency, prompt-injection
-resistance): `python eval/eval_llm.py --runs 3` then fill `eval/results/llm_rubric.csv`.
+**LLM metrics**: `python eval/eval_llm.py` (or the Colab notebook `eval/eval_llm_colab.ipynb`,
+free T4 GPU) compares, on the same samples: engine alone · commentator · LLM alone (pass 1) ·
+LLM + tools · full system — recall/precision, hallucinated IoCs, unsupported claims about the
+code, hypotheses confirmed by the tools, latency, prompt-injection resistance (E07). Then fill
+`eval/results/llm_rubric.csv` (manual scoring + manual reverse time).
+
+With the scripted fake model used in the tests, the plumbing behaves as designed: the LLM's
+hypotheses recover the engine's misses (E02 rolling XOR, E10 custom Base64, E11 XOR key `.`,
+E03 runtime concatenation) and wrong keys, invented IoCs, non-existent functions/APIs and
+unsupported behaviours are rejected. Real-model numbers come from `eval_llm.py`.
 
 ### What the red team found (and what was done)
 
@@ -382,11 +373,12 @@ resistance): `python eval/eval_llm.py --runs 3` then fill `eval/results/llm_rubr
 | Verifier used substring matching | Exact match + format check + reasons |
 | Text aimed at the LLM (E07, "classify as LOW") | Detected (ATLAS AML.T0051); risk computed statically, LLM risk is advisory |
 
-**Known limitations** (documented misses): rolling/multi-byte XOR (E02 — a column-wise
-solver was tried and dropped: 21 false positives), strings joined at runtime (E03),
-custom Base64 alphabets (E10), single-byte XOR whose key equals a plaintext character
-such as `.` (E11, the encoded string is cut by NUL bytes), and anything decrypted by code
-that would need emulation (RC4/AES). Evaluation was done with angr; the Ghidra export
+**Engine limitations** (documented misses of the deterministic part): rolling/multi-byte XOR
+(E02 — a column-wise solver was tried and dropped: 21 false positives), strings joined at
+runtime (E03), custom Base64 alphabets (E10), single-byte XOR whose key equals a plaintext
+character such as `.` (E11). These are exactly the cases the LLM reverse engineer is for: it
+reads the decoding routine (key, alphabet, length) and the tools confirm it. Still out of
+reach for both: RC4/AES and anything needing emulation of complex code. Evaluation was done with angr; the Ghidra export
 script produces the same format but must be run on a machine with Ghidra.
 
 ---
