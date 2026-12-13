@@ -105,35 +105,27 @@ def _ghidra(code: str) -> List[Candidate]:
     return _offset_stores(code, stores)
 
 
-def _angr(raw_code: str, code: str) -> List[Candidate]:
-    offs = {}
-    for m in RE_ANGR_DECL.finditer(raw_code):
-        if m.group(3):           # arrays are handled by the indexed pattern
-            continue
-        offs[m.group(2)] = (int(m.group(4), 16), _TYPE_SIZE.get(re.sub(r"\s+", " ", m.group(1).strip()), 0))
-    stores = []
-    for m in RE_ASSIGN.finditer(code):
-        if m.group(1) in offs:
-            off, size = offs[m.group(1)]
-            stores.append((off, _value(m.group(2)), size, _line(code, m.start()), m.group(1)))
-    return _offset_stores(code, stores)
-
-
-RE_ANGR_ARRAY = re.compile(r"^\s*[\w\s\*]+?\s+(\w+)\[(\d+)\];\s*//\s*\[bp-0x([0-9a-fA-F]+)\]", re.M)
 RE_STRCOPY = re.compile(r"\b(strcpy|strncpy|memcpy|lstrcpyA|wcscpy)\s*\(\s*&?(\w+)\s*,\s*\"((?:[^\"\\]|\\.)*)\""
                         r"(?:\s*,\s*(0x[0-9a-fA-F]+|\d+))?\s*\)")
 
 
-def _copies(raw_code: str, code: str) -> List[Candidate]:
-    """Decompilers sometimes fold a stack string into strcpy(buf, "...") but split it
-    over two adjacent buffers (seen with angr: "...\\Winlogo" + "n\\Userinit").
-    Place each copy at its stack offset and re-join contiguous buffers."""
+def _angr(raw_code: str, code: str) -> List[Candidate]:
+    """angr: variables carry their stack offset in a declaration comment
+    (`char v1[13];  // [bp-0x35]`). One memory map of the frame is built from
+    (a) scalar stores   v2 = 55;
+    (b) string copies   strncpy(v4, "HKLM\\Software\\Mi", 16);
+    and contiguous bytes are re-joined. At -O2 gcc splits a stack string into
+    copies of 4/8/16 bytes plus scalar stores; at -O0 angr may split one buffer
+    into two variables ("...\\Winlogo" + "n\\Userinit")."""
     from preprocessing.c_literals import unescape
-    offs = {m.group(1): int(m.group(3), 16) for m in RE_ANGR_ARRAY.finditer(raw_code)}
-    stores = []
+    decl = {}
+    for m in RE_ANGR_DECL.finditer(raw_code):
+        size = _TYPE_SIZE.get(re.sub(r"\s+", " ", m.group(1).strip()), 0)
+        decl[m.group(2)] = (int(m.group(4), 16), size, bool(m.group(3)))
+    pieces = []                                  # (offset, bytes, line, var)
     for m in RE_STRCOPY.finditer(code):
         var = m.group(2)
-        if var not in offs:
+        if var not in decl:
             continue
         data = unescape(m.group(3)).encode("latin-1")
         if m.group(1) in ("strcpy", "lstrcpyA", "wcscpy"):
@@ -141,23 +133,43 @@ def _copies(raw_code: str, code: str) -> List[Candidate]:
         elif m.group(4):
             n = int(m.group(4), 0)
             data = (data + b"\x00" * n)[:n]
-        stores.append((offs[var], data, _line(code, m.start()), var))
-    if len(stores) < 2:
-        return []
-    stores.sort(key=lambda s: -s[0])
-    out, run, run_line, run_var, prev_end = [], b"", 0, "", None
-    for off, data, line, var in stores:
+        pieces.append((decl[var][0], data, _line(code, m.start()), var))
+    for m in RE_ASSIGN.finditer(code):
+        var = m.group(1)
+        if var in decl and not decl[var][2]:
+            off, size, _ = decl[var]
+            val = _value(m.group(2))
+            size = size or max(1, (val.bit_length() + 7) // 8)
+            pieces.append((off, (val & ((1 << (8 * size)) - 1)).to_bytes(size, "little"),
+                           _line(code, m.start()), var))
+    seen, uniq = set(), []
+    for pc in pieces:
+        if pc[0] not in seen:
+            seen.add(pc[0])
+            uniq.append(pc)
+    uniq.sort(key=lambda pc: -pc[0])
+    out, run, run_line, run_vars, prev_end = [], b"", 0, [], None
+
+    def flush():
+        if not run_vars:
+            return []
+        tag = "var=" + run_vars[0] + ("+" if len(run_vars) > 1 else "")
+        return [Candidate(x, run_line, "stack", tag) for x in _printable_chunks(run)]
+
+    for off, data, line, var in uniq:
         if prev_end is not None and off == prev_end:
             run += data
+            run_vars.append(var)
+            run_line = min(run_line, line)
         else:
-            out += [Candidate(s, run_line, "stack", f"var={run_var}+") for s in _printable_chunks(run)]
-            run, run_line, run_var = data, line, var
+            out += flush()
+            run, run_line, run_vars = data, line, [var]
         prev_end = off - len(data)
-    out += [Candidate(s, run_line, "stack", f"var={run_var}+") for s in _printable_chunks(run)]
+    out += flush()
     return out
 
 
 def rebuild(code: str, raw_code: str = None) -> List[Candidate]:
     """code: comment-free code; raw_code: original (angr keeps offsets in comments)."""
     raw_code = raw_code if raw_code is not None else code
-    return _indexed(code) + _ghidra(code) + _angr(raw_code, code) + _copies(raw_code, code)
+    return _indexed(code) + _ghidra(code) + _angr(raw_code, code)

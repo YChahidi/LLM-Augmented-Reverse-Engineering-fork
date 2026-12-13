@@ -83,12 +83,24 @@ def _candidates(code: str, raw: str) -> List[Candidate]:
             cands += decoders.xor_candidates(c.text.encode("latin-1"), c.line, looks_like_encoded_ioc, "stack_xor")
     # 5. integer-encoded IPs
     cands += decoders.int_ip_candidates(code)
-    # 6. registry key rebuilt from the API call
+    # 6. registry key rebuilt from the API calls:
+    #    RegOpenKeyExA(0xffffffff80000001, "Software\\...\\Run", 0, KEY_SET_VALUE, &v0);
+    #    RegSetValueExA(v0, "SvcHost32", ...)      ->  HKCU\Software\...\Run\SvcHost32
     for m in RE_REG_API.finditer(code):
         root = _hkey(m.group(1))
-        if root:
-            cands.append(Candidate(f"{root}\\{unescape(m.group(2))}",
-                                   code.count("\n", 0, m.start()) + 1, "reg_api"))
+        if not root:
+            continue
+        key, line = f"{root}\\{unescape(m.group(2))}", code.count("\n", 0, m.start()) + 1
+        cands.append(Candidate(key, line, "reg_api"))
+        call_end = code.find(";", m.end())
+        h = re.search(r"&\s*(\w+)\s*\)\s*$", code[m.end():call_end])
+        if h:
+            window = code[call_end:call_end + 1500]
+            for v in re.finditer(r"\bReg(?:SetValue|SetKeyValue)\w*\s*\(\s*" + re.escape(h.group(1)) +
+                                 r"\s*,\s*(?:L|u)?\"((?:[^\"\\]|\\.)*)\"", window):
+                cands.append(Candidate(f"{key}\\{unescape(v.group(1))}",
+                                       code.count("\n", 0, call_end + v.start()) + 1, "reg_api",
+                                       "key + value name"))
 
     # provenance: function + "data*" for anything coming from the data appendix
     app = appendix_line(raw)
@@ -105,7 +117,12 @@ def extract_detailed(code: str) -> Dict:
     clean = strip_comments(code)
     iocs = {t: {} for t in IOC_TYPES}
     discarded = []
-    for c in _candidates(clean, raw):
+    cands = _candidates(clean, raw)
+    decoded = {}
+    for c in cands:   # strings that were NOT readable as-is: what the analyst would have to decode
+        if c.method not in ("plain", "data", "label", "array", "data_array"):
+            decoded.setdefault((c.text, c.method, c.detail), c.as_dict() | {"text": c.text})
+    for c in cands:
         for ioc_type, finder in FINDERS.items():
             for value, reason in finder(c.text):
                 if reason:
@@ -131,6 +148,7 @@ def extract_detailed(code: str) -> Dict:
     return {
         "iocs": {t: [{"value": v, "evidence": sorted(ev, key=lambda e: e["line"])}
                      for v, ev in sorted(iocs[t].items())] for t in IOC_TYPES},
+        "decoded_strings": sorted(decoded.values(), key=lambda d: d["line"]),
         "discarded": sorted({(d["type"], d["value"], d["reason"]): d for d in discarded}.values(),
                             key=lambda d: (d["type"], d["value"])),
     }
