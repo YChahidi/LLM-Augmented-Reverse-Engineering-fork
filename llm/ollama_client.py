@@ -21,7 +21,7 @@ def generate_json(system: str, prompt: str, model: str = None) -> Dict:
     """Returns {"ok": bool, "data"|"error", "raw", "metrics": {...}}."""
     payload = {"model": model or config.DEFAULT_MODEL, "stream": False, "format": "json",
                "system": system, "prompt": prompt,
-               "options": {"temperature": config.TEMPERATURE, "num_ctx": 8192}}
+               "options": {"temperature": config.TEMPERATURE, "num_ctx": config.NUM_CTX}}
     req = urllib.request.Request(f"{config.OLLAMA_URL}/api/generate",
                                  data=json.dumps(payload).encode(), method="POST",
                                  headers={"Content-Type": "application/json"})
@@ -38,6 +38,12 @@ def generate_json(system: str, prompt: str, model: str = None) -> Dict:
                "output_tokens": raw.get("eval_count"),
                "model": raw.get("model", payload["model"])}
     text = raw.get("response", "")
+    # the server truncates prompts that exceed its context window without raising an error
+    pe = raw.get("prompt_eval_count") or 0
+    if pe and pe >= config.NUM_CTX - 8 or pe in (2048, 2049, 2050, 4096, 4097, 4098):
+        metrics["truncated"] = True
+        return {"ok": False, "error": f"prompt truncated by the server at {pe} tokens: start Ollama with "
+                f"OLLAMA_CONTEXT_LENGTH={config.NUM_CTX}", "raw": text, "metrics": metrics}
     try:
         return {"ok": True, "data": json.loads(text), "raw": text, "metrics": metrics}
     except json.JSONDecodeError as e:
