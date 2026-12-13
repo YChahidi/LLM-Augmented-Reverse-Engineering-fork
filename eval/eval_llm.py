@@ -21,11 +21,17 @@ that the engine missed (E02, E10, E11, E03 are the engine's known misses).
 
 Outputs eval/results/llm_results.json, llm_results.md, llm_rubric.csv
 (rubric = manual scoring of the explanations + your manual reverse time).
+
+Robust to interruptions (Colab sessions die when the laptop sleeps):
+results are written after EVERY sample, and a new run skips what is already done.
+Set EVAL_OUT_DIR to a mounted Google Drive folder to keep them outside the VM.
+Use --fresh to start over.
 """
 
 import argparse
 import csv
 import json
+import os
 import statistics
 import sys
 from pathlib import Path
@@ -37,7 +43,7 @@ from llm import config, ollama_client                # noqa: E402
 from pipeline.analyze import analyze                  # noqa: E402
 from verification.verifier import normalize           # noqa: E402
 
-OUT = ROOT / "eval" / "results"
+OUT = Path(os.environ.get("EVAL_OUT_DIR", ROOT / "eval" / "results"))
 TYPES = ("ips", "domains", "registry_keys")
 SETS = [(ROOT / "data" / "decompiled" / "angr-O0", ROOT / "synthetic_dataset" / "ground_truth"),
         (ROOT / "redteam" / "evasion" / "decompiled" / "angr-O0", ROOT / "redteam" / "evasion" / "ground_truth")]
@@ -94,6 +100,7 @@ def main():
     ap.add_argument("--models", default=config.DEFAULT_MODEL)
     ap.add_argument("--runs", type=int, default=1)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--fresh", action="store_true", help="ignore previous results")
     a = ap.parse_args()
     if not ollama_client.is_alive():
         sys.exit(f"Ollama is not reachable at {config.OLLAMA_URL} — start it with `ollama serve`.")
@@ -101,21 +108,30 @@ def main():
     if a.limit:
         files = files[:a.limit]
     OUT.mkdir(parents=True, exist_ok=True)
-    rows = []
+    res_file = OUT / "llm_results.json"
+    rows = [] if a.fresh or not res_file.exists() else json.loads(res_file.read_text())
+    rows = [x for x in rows if not x.get("error")]          # failed runs are retried
+    done = {(x["model"], x["sample"], x["run"]) for x in rows}
+    if done:
+        print(f"[resume] {len(done)} run(s) already in {res_file}, skipped")
     for model in a.models.split(","):
         for f, gdir in files:
             gt = json.loads((gdir / f"{f.stem}.json").read_text())
             gt_iocs = {t: [v for v in gt["iocs"][t]] for t in TYPES}
             for run in range(a.runs):
+                if (model, f.stem, run + 1) in done:
+                    continue
                 print(f"[{model}] {f.parent.parent.name}/{f.name} run {run + 1}...", flush=True)
                 row = evaluate_sample(f.read_text(errors="ignore"), gt_iocs, model, f.stem)
                 row.update(run=run + 1, in_scope=gt.get("in_scope", True))
                 rows.append(row)
-    (OUT / "llm_results.json").write_text(json.dumps(rows, indent=2, ensure_ascii=False))
+                tmp = res_file.with_suffix(".tmp")            # atomic write after every sample
+                tmp.write_text(json.dumps(rows, indent=2, ensure_ascii=False))
+                tmp.replace(res_file)
 
     L = ["# LLM evaluation", "", "Same samples (8 synthetic + 12 red team, decompiled -O0), "
          f"{a.runs} run(s) each. Recall / precision of the IoCs each configuration reports.", ""]
-    for model in a.models.split(","):
+    for model in sorted({x["model"] for x in rows}):
         rs = [x for x in rows if x["model"] == model]
         L += [f"## {model}", "", "| Configuration | recall | precision | wrong IoCs |", "|---|---|---|---|"]
         for c in CONFIGS:
