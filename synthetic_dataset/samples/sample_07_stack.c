@@ -46,7 +46,7 @@ void beacon(void) {
     c2_dom[18] = '\0';
 
     /* Registry key (plain for contrast) */
-    const char *reg = "HKCU\Software\Microsoft\Windows\CurrentVersion\Run\SysMonitor";
+    const char *reg = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SysMonitor";
 
     printf("[*] C2 beacon : %s / %s\n", c2_ip, c2_dom);
     printf("[*] Persist   : %s\n", reg);

