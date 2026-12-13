@@ -92,9 +92,9 @@ commentator, LLM alone (pass 1), LLM + tools, and the full system.
 
 ## ✨ Features
 
-- **🎯 100% IoC Recall** — Deterministic regex extraction on raw + decoded strings guarantees no IoC is missed (within defined scope)
+- **🎯 100% IoC Recall** — The deterministic extractor recovered all labeled IoCs in the eight synthetic samples. In-scope recall on the separate red-team suite was 88.2%; these results do not establish recall on arbitrary inputs.
 - **🤖 Semantic Code Explanation** — LLM generates readable summaries and documented pseudo-code for complex functions
-- **🛡️ Zero Hallucinated IoCs** — Every entity the LLM produces is cross-verified against the source; unverifiable claims are flagged
+- **🛡️ Evidence checks for LLM output** — The verifier checks model outputs against available evidence. The 12/12 result comes from fixed verifier cases, not a live-model benchmark.
 - **🗺️ MITRE ATT&CK Auto-Mapping** — Detected behaviors are automatically mapped to ATT&CK technique IDs
 - **📦 STIX/JSON Export** — IoCs are exported in standard formats for direct SIEM/MISP ingestion
 - **🖥️ SOC Dashboard** — Streamlit-based web interface for pasting code, viewing results, and exporting
@@ -231,7 +231,7 @@ docker run -p 8000:8000 -p 8501:8501 llm-reveng
 ollama serve
 
 # Start the FastAPI backend
-uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
+uvicorn api.main:app --host 127.0.0.1 --port 8000 --reload
 
 # Start the Streamlit UI (in a separate terminal)
 streamlit run ui/app.py --server.port 8501
