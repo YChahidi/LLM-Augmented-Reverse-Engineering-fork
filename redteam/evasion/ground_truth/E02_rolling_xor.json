@@ -1,0 +1,14 @@
+{
+  "sample": "E02_rolling_xor",
+  "in_scope": false,
+  "iocs": {
+    "ips": [
+      "203.0.113.72"
+    ],
+    "domains": [
+      "rolling-xor.test"
+    ],
+    "registry_keys": []
+  },
+  "notes": "3-byte rolling XOR: needs key-length search or emulation."
+}

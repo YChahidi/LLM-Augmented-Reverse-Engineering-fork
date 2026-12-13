@@ -1,0 +1,96 @@
+import sys
+import types
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from preprocessing.c_literals import find_literals, unescape
+from preprocessing.cleaner import strip_comments
+from preprocessing.data_appendix import render
+from extractor.extractor import extract_from_code, extract_detailed
+
+
+def test_unescape_and_concat():
+    assert unescape(r"HKCU\\Software\\Run") == "HKCU\\Software\\Run"
+    assert unescape(r"\x41\102C") == "ABC"
+    texts = [t for t, _ in find_literals('x = "203.0." "113.7";')]
+    assert "203.0.113.7" in texts
+
+
+def test_comments_are_not_evidence():
+    code = 'int f(void){ return 0; } /* decodes to: 203.0.113.88 */ // c2.ghost.test'
+    assert "203.0.113.88" not in strip_comments(code)
+    assert extract_from_code(code) == {"ips": [], "domains": [], "registry_keys": []}
+
+
+def test_ghidra_multibyte_stack_string():
+    code = """void FUN_00101169(void)
+{
+  undefined4 local_28; undefined4 local_24; undefined4 local_20; undefined4 local_1c;
+  local_28 = 0x2e333032;
+  local_24 = 0x31312e30;
+  local_20 = 0x39392e33;
+  local_1c = 0;
+}"""
+    d = extract_detailed(code)
+    ip = d["iocs"]["ips"][0]
+    assert ip["value"] == "203.0.113.99"
+    assert ip["evidence"][0]["method"] == "stack" and ip["evidence"][0]["function"] == "FUN_00101169"
+
+
+def test_angr_split_buffers_are_rejoined():
+    code = """void sub_401190(void)
+{
+    char v0[8];  // [bp-0x88]
+    char v1[4];  // [bp-0x80]
+    unsigned short v2;  // [bp-0x7c]
+    strncpy(v1, "00.7", 4);
+    strncpy(v0, "198.51.1", 8);
+    v2 = 55;
+}"""
+    assert extract_from_code(code)["ips"] == ["198.51.100.77"]
+
+
+def test_sockaddr_64bit_store():
+    code = "void f(void){ *(unsigned long *)&v0.sin_family = 5436127098635878402; }"
+    assert extract_from_code(code)["ips"] == ["203.0.113.75"]
+
+
+def test_registry_from_api_calls():
+    code = ('void f(void){ RegOpenKeyExA(0xffffffff80000001, "Software\\\\Microsoft\\\\Windows\\\\'
+            'CurrentVersion\\\\Run", 0, KEY_SET_VALUE, &v0);\n RegSetValueExA(v0, "SvcHost32", 0, 1, x, 4); }')
+    assert extract_from_code(code)["registry_keys"] == [
+        "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SvcHost32"]
+
+
+def test_base64_then_xor():
+    assert extract_from_code('char *e = "BQcEGQcZBgYEGQ8F";')["ips"] == ["203.0.113.82"]
+
+
+def test_noise_is_discarded_with_reason():
+    d = extract_detailed('char *a="127.0.0.1"; char *b="255.255.255.0"; char *c="v1.2.3.4"; char *d="install.sh";')
+    assert all(not d["iocs"][t] for t in d["iocs"])
+    reasons = {x["reason"] for x in d["discarded"]}
+    assert {"loopback", "netmask", "version number", "probable filename"} <= reasons
+
+
+def test_readable_text_is_not_xor_decoded():
+    # key 0x03 maps '-' to '.': this option name must not become a "domain"
+    assert extract_from_code('char *o = "happy-eyeballs-timeout-ms";')["domains"] == []
+
+
+def test_ghidra_script_matches_python_appendix():
+    """pipeline/ghidra/ExportForLLM.py re-implements the appendix in Jython: same output."""
+    for name in ("ghidra", "ghidra.app", "ghidra.app.decompiler", "ghidra.util", "ghidra.util.task"):
+        sys.modules.setdefault(name, types.ModuleType(name))
+    sys.modules["ghidra.app.decompiler"].DecompInterface = object
+    sys.modules["ghidra.util.task"].ConsoleTaskMonitor = object
+    src = (ROOT / "pipeline" / "ghidra" / "ExportForLLM.py").read_text().replace("\nmain()\n", "\n")
+    ns = {}
+    exec(compile(src, "ExportForLLM.py", "exec"), ns)
+    data = bytes([0x73, 0x7b, 0x7a, 0x00, 0x00]) + "wide".encode("utf-16-le") + b"\x00\x00" + \
+        bytes([0x0a, 0x09, 0xff, 0x01, 0x00]) + b"hello world\x00"
+    jy = ns["render_section"](".data", 0x404000, list(data))
+    py = render([(".data", 0x404000, data)]).strip().split("\n")[2:]
+    assert jy[1:] == py

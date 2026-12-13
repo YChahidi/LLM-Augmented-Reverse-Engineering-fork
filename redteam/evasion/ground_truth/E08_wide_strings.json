@@ -1,0 +1,16 @@
+{
+  "sample": "E08_wide_strings",
+  "in_scope": true,
+  "iocs": {
+    "ips": [
+      "203.0.113.78"
+    ],
+    "domains": [
+      "wide-c2.test"
+    ],
+    "registry_keys": [
+      "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce\\WideSvc"
+    ]
+  },
+  "notes": "UTF-16LE strings in a PE."
+}

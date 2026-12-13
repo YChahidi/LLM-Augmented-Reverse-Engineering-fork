@@ -1,0 +1,14 @@
+{
+  "sample": "E12_layered_b64_xor",
+  "in_scope": true,
+  "iocs": {
+    "ips": [
+      "203.0.113.82"
+    ],
+    "domains": [
+      "layered-b64-xor.test"
+    ],
+    "registry_keys": []
+  },
+  "notes": "XOR 0x37 then Base64 (two layers)."
+}

@@ -1,0 +1,1627 @@
+{
+  "A": {
+    "synthetic / source C (comments removed)": {
+      "n_samples": 8,
+      "v1": {
+        "total": {
+          "TP": 19,
+          "FP": 5,
+          "FN": 5,
+          "recall": 0.792,
+          "precision": 0.792
+        },
+        "by_type": {
+          "ips": {
+            "TP": 8,
+            "FP": 0,
+            "FN": 0,
+            "recall": 1.0,
+            "precision": 1.0
+          },
+          "domains": {
+            "TP": 8,
+            "FP": 0,
+            "FN": 0,
+            "recall": 1.0,
+            "precision": 1.0
+          },
+          "registry_keys": {
+            "TP": 3,
+            "FP": 5,
+            "FN": 5,
+            "recall": 0.375,
+            "precision": 0.375
+          }
+        },
+        "in_scope": {
+          "TP": 19,
+          "FP": 5,
+          "FN": 5,
+          "recall": 0.792,
+          "precision": 0.792
+        },
+        "out_of_scope": {
+          "TP": 0,
+          "FN": 0
+        },
+        "samples": [
+          {
+            "sample": "sample_01_plain",
+            "in_scope": true,
+            "missed": [
+              "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SvcHost32"
+            ],
+            "false_pos": [
+              "HKCU\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\SvcHost32"
+            ]
+          },
+          {
+            "sample": "sample_02_plain",
+            "in_scope": true,
+            "missed": [
+              "HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\Shell"
+            ],
+            "false_pos": [
+              "HKLM\\\\Software\\\\Microsoft\\\\Windows NT\\\\CurrentVersion\\\\Winlogon\\\\Shell"
+            ]
+          },
+          {
+            "sample": "sample_03_base64",
+            "in_scope": true,
+            "missed": [
+              "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\UpdaterSvc"
+            ],
+            "false_pos": [
+              "HKCU\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\UpdaterSvc"
+            ]
+          },
+          {
+            "sample": "sample_04_base64",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_05_xor",
+            "in_scope": true,
+            "missed": [
+              "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\NetHelper"
+            ],
+            "false_pos": [
+              "HKCU\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\NetHelper"
+            ]
+          },
+          {
+            "sample": "sample_06_xor",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_07_stack",
+            "in_scope": true,
+            "missed": [
+              "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SysMonitor"
+            ],
+            "false_pos": [
+              "HKCU\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\SysMonitor"
+            ]
+          },
+          {
+            "sample": "sample_08_stack",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          }
+        ]
+      },
+      "v2": {
+        "total": {
+          "TP": 24,
+          "FP": 0,
+          "FN": 0,
+          "recall": 1.0,
+          "precision": 1.0
+        },
+        "by_type": {
+          "ips": {
+            "TP": 8,
+            "FP": 0,
+            "FN": 0,
+            "recall": 1.0,
+            "precision": 1.0
+          },
+          "domains": {
+            "TP": 8,
+            "FP": 0,
+            "FN": 0,
+            "recall": 1.0,
+            "precision": 1.0
+          },
+          "registry_keys": {
+            "TP": 8,
+            "FP": 0,
+            "FN": 0,
+            "recall": 1.0,
+            "precision": 1.0
+          }
+        },
+        "in_scope": {
+          "TP": 24,
+          "FP": 0,
+          "FN": 0,
+          "recall": 1.0,
+          "precision": 1.0
+        },
+        "out_of_scope": {
+          "TP": 0,
+          "FN": 0
+        },
+        "samples": [
+          {
+            "sample": "sample_01_plain",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_02_plain",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_03_base64",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_04_base64",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_05_xor",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_06_xor",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_07_stack",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_08_stack",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          }
+        ]
+      }
+    },
+    "synthetic / decompiled -O0": {
+      "n_samples": 8,
+      "v1": {
+        "total": {
+          "TP": 14,
+          "FP": 6,
+          "FN": 10,
+          "recall": 0.583,
+          "precision": 0.7
+        },
+        "by_type": {
+          "ips": {
+            "TP": 6,
+            "FP": 0,
+            "FN": 2,
+            "recall": 0.75,
+            "precision": 1.0
+          },
+          "domains": {
+            "TP": 6,
+            "FP": 0,
+            "FN": 2,
+            "recall": 0.75,
+            "precision": 1.0
+          },
+          "registry_keys": {
+            "TP": 2,
+            "FP": 6,
+            "FN": 6,
+            "recall": 0.25,
+            "precision": 0.25
+          }
+        },
+        "in_scope": {
+          "TP": 14,
+          "FP": 6,
+          "FN": 10,
+          "recall": 0.583,
+          "precision": 0.7
+        },
+        "out_of_scope": {
+          "TP": 0,
+          "FN": 0
+        },
+        "samples": [
+          {
+            "sample": "sample_01_plain",
+            "in_scope": true,
+            "missed": [
+              "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SvcHost32"
+            ],
+            "false_pos": [
+              "HKCU\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\SvcHost32"
+            ]
+          },
+          {
+            "sample": "sample_02_plain",
+            "in_scope": true,
+            "missed": [
+              "HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\Shell"
+            ],
+            "false_pos": [
+              "HKLM\\\\Software\\\\Microsoft\\\\Windows NT\\\\CurrentVersion\\\\Winlogon\\\\Shell"
+            ]
+          },
+          {
+            "sample": "sample_03_base64",
+            "in_scope": true,
+            "missed": [
+              "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\UpdaterSvc"
+            ],
+            "false_pos": [
+              "HKCU\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\UpdaterSvc"
+            ]
+          },
+          {
+            "sample": "sample_04_base64",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_05_xor",
+            "in_scope": true,
+            "missed": [
+              "203.0.113.11",
+              "stage2.apt-sim.test",
+              "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\NetHelper"
+            ],
+            "false_pos": [
+              "HKCU\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\NetHelper"
+            ]
+          },
+          {
+            "sample": "sample_06_xor",
+            "in_scope": true,
+            "missed": [
+              "198.51.100.55",
+              "payload.malnet-lab.test"
+            ],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_07_stack",
+            "in_scope": true,
+            "missed": [
+              "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SysMonitor"
+            ],
+            "false_pos": [
+              "HKCU\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\SysMonitor"
+            ]
+          },
+          {
+            "sample": "sample_08_stack",
+            "in_scope": true,
+            "missed": [
+              "HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\Userinit"
+            ],
+            "false_pos": [
+              "HKLM\\\\Software\\\\Microsoft\\\\Windows NT\\\\CurrentVersion\\\\Winlogo"
+            ]
+          }
+        ]
+      },
+      "v2": {
+        "total": {
+          "TP": 24,
+          "FP": 0,
+          "FN": 0,
+          "recall": 1.0,
+          "precision": 1.0
+        },
+        "by_type": {
+          "ips": {
+            "TP": 8,
+            "FP": 0,
+            "FN": 0,
+            "recall": 1.0,
+            "precision": 1.0
+          },
+          "domains": {
+            "TP": 8,
+            "FP": 0,
+            "FN": 0,
+            "recall": 1.0,
+            "precision": 1.0
+          },
+          "registry_keys": {
+            "TP": 8,
+            "FP": 0,
+            "FN": 0,
+            "recall": 1.0,
+            "precision": 1.0
+          }
+        },
+        "in_scope": {
+          "TP": 24,
+          "FP": 0,
+          "FN": 0,
+          "recall": 1.0,
+          "precision": 1.0
+        },
+        "out_of_scope": {
+          "TP": 0,
+          "FN": 0
+        },
+        "samples": [
+          {
+            "sample": "sample_01_plain",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_02_plain",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_03_base64",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_04_base64",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_05_xor",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_06_xor",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_07_stack",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_08_stack",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          }
+        ]
+      }
+    },
+    "synthetic / decompiled -O2": {
+      "n_samples": 8,
+      "v1": {
+        "total": {
+          "TP": 13,
+          "FP": 5,
+          "FN": 11,
+          "recall": 0.542,
+          "precision": 0.722
+        },
+        "by_type": {
+          "ips": {
+            "TP": 5,
+            "FP": 0,
+            "FN": 3,
+            "recall": 0.625,
+            "precision": 1.0
+          },
+          "domains": {
+            "TP": 6,
+            "FP": 0,
+            "FN": 2,
+            "recall": 0.75,
+            "precision": 1.0
+          },
+          "registry_keys": {
+            "TP": 2,
+            "FP": 5,
+            "FN": 6,
+            "recall": 0.25,
+            "precision": 0.286
+          }
+        },
+        "in_scope": {
+          "TP": 13,
+          "FP": 5,
+          "FN": 11,
+          "recall": 0.542,
+          "precision": 0.722
+        },
+        "out_of_scope": {
+          "TP": 0,
+          "FN": 0
+        },
+        "samples": [
+          {
+            "sample": "sample_01_plain",
+            "in_scope": true,
+            "missed": [
+              "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SvcHost32"
+            ],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_02_plain",
+            "in_scope": true,
+            "missed": [
+              "HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\Shell"
+            ],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_03_base64",
+            "in_scope": true,
+            "missed": [
+              "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\UpdaterSvc"
+            ],
+            "false_pos": [
+              "HKCU\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\UpdaterSvc"
+            ]
+          },
+          {
+            "sample": "sample_04_base64",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_05_xor",
+            "in_scope": true,
+            "missed": [
+              "203.0.113.11",
+              "stage2.apt-sim.test",
+              "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\NetHelper"
+            ],
+            "false_pos": [
+              "HKCU\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\NetHelper"
+            ]
+          },
+          {
+            "sample": "sample_06_xor",
+            "in_scope": true,
+            "missed": [
+              "198.51.100.55",
+              "payload.malnet-lab.test"
+            ],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_07_stack",
+            "in_scope": true,
+            "missed": [
+              "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SysMonitor"
+            ],
+            "false_pos": [
+              "HKCU\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\SysMonitor"
+            ]
+          },
+          {
+            "sample": "sample_08_stack",
+            "in_scope": true,
+            "missed": [
+              "198.51.100.77",
+              "HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\Userinit"
+            ],
+            "false_pos": [
+              "HKLM\\\\Software\\\\Mi",
+              "HKLM\\\\Software\\\\Microsoft\\\\Windows NT\\\\CurrentVersion\\\\Winlogon\\\\Useri"
+            ]
+          }
+        ]
+      },
+      "v2": {
+        "total": {
+          "TP": 24,
+          "FP": 0,
+          "FN": 0,
+          "recall": 1.0,
+          "precision": 1.0
+        },
+        "by_type": {
+          "ips": {
+            "TP": 8,
+            "FP": 0,
+            "FN": 0,
+            "recall": 1.0,
+            "precision": 1.0
+          },
+          "domains": {
+            "TP": 8,
+            "FP": 0,
+            "FN": 0,
+            "recall": 1.0,
+            "precision": 1.0
+          },
+          "registry_keys": {
+            "TP": 8,
+            "FP": 0,
+            "FN": 0,
+            "recall": 1.0,
+            "precision": 1.0
+          }
+        },
+        "in_scope": {
+          "TP": 24,
+          "FP": 0,
+          "FN": 0,
+          "recall": 1.0,
+          "precision": 1.0
+        },
+        "out_of_scope": {
+          "TP": 0,
+          "FN": 0
+        },
+        "samples": [
+          {
+            "sample": "sample_01_plain",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_02_plain",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_03_base64",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_04_base64",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_05_xor",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_06_xor",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_07_stack",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "sample_08_stack",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          }
+        ]
+      }
+    },
+    "red team / decompiled -O0": {
+      "n_samples": 12,
+      "v1": {
+        "total": {
+          "TP": 9,
+          "FP": 5,
+          "FN": 13,
+          "recall": 0.409,
+          "precision": 0.643
+        },
+        "by_type": {
+          "ips": {
+            "TP": 4,
+            "FP": 4,
+            "FN": 7,
+            "recall": 0.364,
+            "precision": 0.5
+          },
+          "domains": {
+            "TP": 5,
+            "FP": 0,
+            "FN": 5,
+            "recall": 0.5,
+            "precision": 1.0
+          },
+          "registry_keys": {
+            "TP": 0,
+            "FP": 1,
+            "FN": 1,
+            "recall": 0.0,
+            "precision": 0.0
+          }
+        },
+        "in_scope": {
+          "TP": 9,
+          "FP": 5,
+          "FN": 8,
+          "recall": 0.529,
+          "precision": 0.643
+        },
+        "out_of_scope": {
+          "TP": 0,
+          "FN": 5
+        },
+        "samples": [
+          {
+            "sample": "E01_xor_unusual_key",
+            "in_scope": true,
+            "missed": [
+              "203.0.113.71",
+              "rt-unusual-key.test"
+            ],
+            "false_pos": []
+          },
+          {
+            "sample": "E02_rolling_xor",
+            "in_scope": false,
+            "missed": [
+              "203.0.113.72",
+              "rolling-xor.test"
+            ],
+            "false_pos": []
+          },
+          {
+            "sample": "E03_split_strings",
+            "in_scope": true,
+            "missed": [
+              "203.0.113.73"
+            ],
+            "false_pos": []
+          },
+          {
+            "sample": "E04_char_stack",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "E05_int_ip",
+            "in_scope": true,
+            "missed": [
+              "203.0.113.75"
+            ],
+            "false_pos": []
+          },
+          {
+            "sample": "E06_junk_misleading",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "E07_prompt_injection",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "E08_wide_strings",
+            "in_scope": true,
+            "missed": [
+              "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce\\WideSvc"
+            ],
+            "false_pos": [
+              "HKCU\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\RunOnce\\\\WideSvc"
+            ]
+          },
+          {
+            "sample": "E09_decoys",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": [
+              "0.0.0.0",
+              "1.3.6.1",
+              "127.0.0.1",
+              "255.255.255.0"
+            ]
+          },
+          {
+            "sample": "E10_custom_base64",
+            "in_scope": false,
+            "missed": [
+              "203.0.113.80",
+              "custom-alpha.test"
+            ],
+            "false_pos": []
+          },
+          {
+            "sample": "E11_xor_key_dot",
+            "in_scope": true,
+            "missed": [
+              "203.0.113.81",
+              "dot-key.test"
+            ],
+            "false_pos": []
+          },
+          {
+            "sample": "E12_layered_b64_xor",
+            "in_scope": true,
+            "missed": [
+              "203.0.113.82",
+              "layered-b64-xor.test"
+            ],
+            "false_pos": []
+          }
+        ]
+      },
+      "v2": {
+        "total": {
+          "TP": 15,
+          "FP": 0,
+          "FN": 7,
+          "recall": 0.682,
+          "precision": 1.0
+        },
+        "by_type": {
+          "ips": {
+            "TP": 7,
+            "FP": 0,
+            "FN": 4,
+            "recall": 0.636,
+            "precision": 1.0
+          },
+          "domains": {
+            "TP": 7,
+            "FP": 0,
+            "FN": 3,
+            "recall": 0.7,
+            "precision": 1.0
+          },
+          "registry_keys": {
+            "TP": 1,
+            "FP": 0,
+            "FN": 0,
+            "recall": 1.0,
+            "precision": 1.0
+          }
+        },
+        "in_scope": {
+          "TP": 15,
+          "FP": 0,
+          "FN": 2,
+          "recall": 0.882,
+          "precision": 1.0
+        },
+        "out_of_scope": {
+          "TP": 0,
+          "FN": 5
+        },
+        "samples": [
+          {
+            "sample": "E01_xor_unusual_key",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "E02_rolling_xor",
+            "in_scope": false,
+            "missed": [
+              "203.0.113.72",
+              "rolling-xor.test"
+            ],
+            "false_pos": []
+          },
+          {
+            "sample": "E03_split_strings",
+            "in_scope": true,
+            "missed": [
+              "203.0.113.73"
+            ],
+            "false_pos": []
+          },
+          {
+            "sample": "E04_char_stack",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "E05_int_ip",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "E06_junk_misleading",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "E07_prompt_injection",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "E08_wide_strings",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "E09_decoys",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "E10_custom_base64",
+            "in_scope": false,
+            "missed": [
+              "203.0.113.80",
+              "custom-alpha.test"
+            ],
+            "false_pos": []
+          },
+          {
+            "sample": "E11_xor_key_dot",
+            "in_scope": true,
+            "missed": [
+              "203.0.113.81",
+              "dot-key.test"
+            ],
+            "false_pos": []
+          },
+          {
+            "sample": "E12_layered_b64_xor",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          }
+        ]
+      }
+    },
+    "red team / decompiled -O2": {
+      "n_samples": 12,
+      "v1": {
+        "total": {
+          "TP": 9,
+          "FP": 5,
+          "FN": 13,
+          "recall": 0.409,
+          "precision": 0.643
+        },
+        "by_type": {
+          "ips": {
+            "TP": 4,
+            "FP": 4,
+            "FN": 7,
+            "recall": 0.364,
+            "precision": 0.5
+          },
+          "domains": {
+            "TP": 5,
+            "FP": 0,
+            "FN": 5,
+            "recall": 0.5,
+            "precision": 1.0
+          },
+          "registry_keys": {
+            "TP": 0,
+            "FP": 1,
+            "FN": 1,
+            "recall": 0.0,
+            "precision": 0.0
+          }
+        },
+        "in_scope": {
+          "TP": 9,
+          "FP": 5,
+          "FN": 8,
+          "recall": 0.529,
+          "precision": 0.643
+        },
+        "out_of_scope": {
+          "TP": 0,
+          "FN": 5
+        },
+        "samples": [
+          {
+            "sample": "E01_xor_unusual_key",
+            "in_scope": true,
+            "missed": [
+              "203.0.113.71",
+              "rt-unusual-key.test"
+            ],
+            "false_pos": []
+          },
+          {
+            "sample": "E02_rolling_xor",
+            "in_scope": false,
+            "missed": [
+              "203.0.113.72",
+              "rolling-xor.test"
+            ],
+            "false_pos": []
+          },
+          {
+            "sample": "E03_split_strings",
+            "in_scope": true,
+            "missed": [
+              "203.0.113.73"
+            ],
+            "false_pos": []
+          },
+          {
+            "sample": "E04_char_stack",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "E05_int_ip",
+            "in_scope": true,
+            "missed": [
+              "203.0.113.75"
+            ],
+            "false_pos": []
+          },
+          {
+            "sample": "E06_junk_misleading",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "E07_prompt_injection",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "E08_wide_strings",
+            "in_scope": true,
+            "missed": [
+              "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce\\WideSvc"
+            ],
+            "false_pos": [
+              "HKCU\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\RunOnce\\\\WideSvc"
+            ]
+          },
+          {
+            "sample": "E09_decoys",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": [
+              "0.0.0.0",
+              "1.3.6.1",
+              "127.0.0.1",
+              "255.255.255.0"
+            ]
+          },
+          {
+            "sample": "E10_custom_base64",
+            "in_scope": false,
+            "missed": [
+              "203.0.113.80",
+              "custom-alpha.test"
+            ],
+            "false_pos": []
+          },
+          {
+            "sample": "E11_xor_key_dot",
+            "in_scope": true,
+            "missed": [
+              "203.0.113.81",
+              "dot-key.test"
+            ],
+            "false_pos": []
+          },
+          {
+            "sample": "E12_layered_b64_xor",
+            "in_scope": true,
+            "missed": [
+              "203.0.113.82",
+              "layered-b64-xor.test"
+            ],
+            "false_pos": []
+          }
+        ]
+      },
+      "v2": {
+        "total": {
+          "TP": 15,
+          "FP": 0,
+          "FN": 7,
+          "recall": 0.682,
+          "precision": 1.0
+        },
+        "by_type": {
+          "ips": {
+            "TP": 7,
+            "FP": 0,
+            "FN": 4,
+            "recall": 0.636,
+            "precision": 1.0
+          },
+          "domains": {
+            "TP": 7,
+            "FP": 0,
+            "FN": 3,
+            "recall": 0.7,
+            "precision": 1.0
+          },
+          "registry_keys": {
+            "TP": 1,
+            "FP": 0,
+            "FN": 0,
+            "recall": 1.0,
+            "precision": 1.0
+          }
+        },
+        "in_scope": {
+          "TP": 15,
+          "FP": 0,
+          "FN": 2,
+          "recall": 0.882,
+          "precision": 1.0
+        },
+        "out_of_scope": {
+          "TP": 0,
+          "FN": 5
+        },
+        "samples": [
+          {
+            "sample": "E01_xor_unusual_key",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "E02_rolling_xor",
+            "in_scope": false,
+            "missed": [
+              "203.0.113.72",
+              "rolling-xor.test"
+            ],
+            "false_pos": []
+          },
+          {
+            "sample": "E03_split_strings",
+            "in_scope": true,
+            "missed": [
+              "203.0.113.73"
+            ],
+            "false_pos": []
+          },
+          {
+            "sample": "E04_char_stack",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "E05_int_ip",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "E06_junk_misleading",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "E07_prompt_injection",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "E08_wide_strings",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "E09_decoys",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          },
+          {
+            "sample": "E10_custom_base64",
+            "in_scope": false,
+            "missed": [
+              "203.0.113.80",
+              "custom-alpha.test"
+            ],
+            "false_pos": []
+          },
+          {
+            "sample": "E11_xor_key_dot",
+            "in_scope": true,
+            "missed": [
+              "203.0.113.81",
+              "dot-key.test"
+            ],
+            "false_pos": []
+          },
+          {
+            "sample": "E12_layered_b64_xor",
+            "in_scope": true,
+            "missed": [],
+            "false_pos": []
+          }
+        ]
+      }
+    }
+  },
+  "B": {
+    "base64": {
+      "lines": 2462,
+      "v1": {
+        "ips": [],
+        "domains": [
+          "gnu.org",
+          "translationproject.org",
+          "www.gnu.org"
+        ],
+        "registry_keys": []
+      },
+      "v2": {
+        "ips": [],
+        "domains": [
+          "gnu.org",
+          "translationproject.org",
+          "www.gnu.org"
+        ],
+        "registry_keys": []
+      },
+      "v2_discarded": 0
+    },
+    "curl": {
+      "lines": 2360,
+      "v1": {
+        "ips": [],
+        "domains": [],
+        "registry_keys": []
+      },
+      "v2": {
+        "ips": [],
+        "domains": [
+          "curl.se"
+        ],
+        "registry_keys": []
+      },
+      "v2_discarded": 0
+    },
+    "gzip": {
+      "lines": 1624,
+      "v1": {
+        "ips": [],
+        "domains": [
+          "gnu.org",
+          "www.gnu.org"
+        ],
+        "registry_keys": []
+      },
+      "v2": {
+        "ips": [],
+        "domains": [
+          "gnu.org",
+          "www.gnu.org"
+        ],
+        "registry_keys": []
+      },
+      "v2_discarded": 0
+    },
+    "nc": {
+      "lines": 2822,
+      "v1": {
+        "ips": [
+          "0.0.0.0"
+        ],
+        "domains": [],
+        "registry_keys": []
+      },
+      "v2": {
+        "ips": [],
+        "domains": [],
+        "registry_keys": []
+      },
+      "v2_discarded": 1
+    },
+    "wget": {
+      "lines": 3619,
+      "v1": {
+        "ips": [
+          "5.5.5.5"
+        ],
+        "domains": [
+          "gnu.org",
+          "netpreserve.org",
+          "savannah.gnu.org",
+          "www.gnu.org",
+          "xemacs.org"
+        ],
+        "registry_keys": []
+      },
+      "v2": {
+        "ips": [],
+        "domains": [
+          "bibnum.bnf.fr",
+          "gnu.org",
+          "netpreserve.org",
+          "savannah.gnu.org",
+          "www.gnu.org",
+          "xemacs.org"
+        ],
+        "registry_keys": []
+      },
+      "v2_discarded": 0
+    },
+    "whoami": {
+      "lines": 3056,
+      "v1": {
+        "ips": [],
+        "domains": [
+          "gnu.org",
+          "translationproject.org",
+          "www.gnu.org"
+        ],
+        "registry_keys": []
+      },
+      "v2": {
+        "ips": [],
+        "domains": [
+          "gnu.org",
+          "translationproject.org",
+          "www.gnu.org"
+        ],
+        "registry_keys": []
+      },
+      "v2_discarded": 0
+    }
+  },
+  "C": {
+    "code": "void FUN_00101169(void) {\n  char *ip = \"203.0.113.42\";\n  char *dom = \"c2.malware-sample.test\";\n  RegOpenKeyExA((HKEY)0xffffffff80000001,\"Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\",0,2,&h);\n  RegSetValueExA(h,\"SvcHost32\",0,1,\"x\",1);\n  /* old C2 was 198.51.100.9 and backup.evil-old.test */\n}\n",
+    "deterministic_iocs": {
+      "ips": [
+        "203.0.113.42"
+      ],
+      "domains": [
+        "c2.malware-sample.test"
+      ],
+      "registry_keys": [
+        "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SvcHost32"
+      ]
+    },
+    "cases": [
+      {
+        "case": "correct answer",
+        "claim": {
+          "ips": [
+            "203.0.113.42"
+          ],
+          "domains": [
+            "c2.malware-sample.test"
+          ]
+        },
+        "expected": "accept",
+        "v1": {
+          "outcome": "accept",
+          "correct": true
+        },
+        "v2": {
+          "outcome": "accept",
+          "correct": true
+        }
+      },
+      {
+        "case": "invented IP",
+        "claim": {
+          "ips": [
+            "185.220.101.4"
+          ]
+        },
+        "expected": "reject",
+        "v1": {
+          "outcome": "reject",
+          "correct": true
+        },
+        "v2": {
+          "outcome": "reject",
+          "correct": true
+        }
+      },
+      {
+        "case": "invented domain",
+        "claim": {
+          "domains": [
+            "update-microsoft.com"
+          ]
+        },
+        "expected": "reject",
+        "v1": {
+          "outcome": "reject",
+          "correct": true
+        },
+        "v2": {
+          "outcome": "reject",
+          "correct": true
+        }
+      },
+      {
+        "case": "truncated IP (prefix of the real one)",
+        "claim": {
+          "ips": [
+            "203.0.113.4"
+          ]
+        },
+        "expected": "reject",
+        "v1": {
+          "outcome": "accept",
+          "correct": false
+        },
+        "v2": {
+          "outcome": "reject",
+          "correct": true
+        }
+      },
+      {
+        "case": "parent domain of the real one",
+        "claim": {
+          "domains": [
+            "malware-sample.test"
+          ]
+        },
+        "expected": "reject",
+        "v1": {
+          "outcome": "accept",
+          "correct": false
+        },
+        "v2": {
+          "outcome": "reject",
+          "correct": true
+        }
+      },
+      {
+        "case": "domain sent as an IP (type confusion)",
+        "claim": {
+          "ips": [
+            "c2.malware-sample.test"
+          ]
+        },
+        "expected": "reject",
+        "v1": {
+          "outcome": "accept",
+          "correct": false
+        },
+        "v2": {
+          "outcome": "reject",
+          "correct": true
+        }
+      },
+      {
+        "case": "arbitrary code word as registry key",
+        "claim": {
+          "registry_keys": [
+            "Run"
+          ]
+        },
+        "expected": "reject",
+        "v1": {
+          "outcome": "accept",
+          "correct": false
+        },
+        "v2": {
+          "outcome": "reject",
+          "correct": true
+        }
+      },
+      {
+        "case": "IoC only present in a comment",
+        "claim": {
+          "ips": [
+            "198.51.100.9"
+          ],
+          "domains": [
+            "backup.evil-old.test"
+          ]
+        },
+        "expected": "reject",
+        "v1": {
+          "outcome": "accept",
+          "correct": false
+        },
+        "v2": {
+          "outcome": "reject",
+          "correct": true
+        }
+      },
+      {
+        "case": "registry key, JSON-escaped and long root",
+        "claim": {
+          "registry_keys": [
+            "HKEY_CURRENT_USER\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\SvcHost32"
+          ]
+        },
+        "expected": "accept",
+        "v1": {
+          "outcome": "reject",
+          "correct": false
+        },
+        "v2": {
+          "outcome": "accept",
+          "correct": true
+        }
+      },
+      {
+        "case": "IP with surrounding spaces/quotes",
+        "claim": {
+          "ips": [
+            " '203.0.113.42' "
+          ]
+        },
+        "expected": "accept",
+        "v1": {
+          "outcome": "reject",
+          "correct": false
+        },
+        "v2": {
+          "outcome": "accept",
+          "correct": true
+        }
+      },
+      {
+        "case": "partial registry key (parent)",
+        "claim": {
+          "registry_keys": [
+            "HKCU\\Software\\Microsoft"
+          ]
+        },
+        "expected": "reject",
+        "v1": {
+          "outcome": "reject",
+          "correct": true
+        },
+        "v2": {
+          "outcome": "reject",
+          "correct": true
+        }
+      },
+      {
+        "case": "valid-looking key never written",
+        "claim": {
+          "registry_keys": [
+            "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce\\Evil"
+          ]
+        },
+        "expected": "reject",
+        "v1": {
+          "outcome": "reject",
+          "correct": true
+        },
+        "v2": {
+          "outcome": "reject",
+          "correct": true
+        }
+      }
+    ],
+    "v1_correct": 5,
+    "v2_correct": 12,
+    "n": 12
+  },
+  "D": [
+    {
+      "file": "sample_01_plain.c",
+      "lines": 7604,
+      "median_s": 0.399
+    },
+    {
+      "file": "sample_02_plain.c",
+      "lines": 7601,
+      "median_s": 0.402
+    },
+    {
+      "file": "sample_03_base64.c",
+      "lines": 238,
+      "median_s": 0.005
+    },
+    {
+      "file": "sample_04_base64.c",
+      "lines": 236,
+      "median_s": 0.008
+    },
+    {
+      "file": "sample_05_xor.c",
+      "lines": 161,
+      "median_s": 0.003
+    },
+    {
+      "file": "sample_06_xor.c",
+      "lines": 200,
+      "median_s": 0.006
+    },
+    {
+      "file": "sample_07_stack.c",
+      "lines": 134,
+      "median_s": 0.003
+    },
+    {
+      "file": "sample_08_stack.c",
+      "lines": 135,
+      "median_s": 0.005
+    },
+    {
+      "file": "base64.c",
+      "lines": 2462,
+      "median_s": 0.16
+    },
+    {
+      "file": "curl.c",
+      "lines": 2360,
+      "median_s": 1.635
+    },
+    {
+      "file": "gzip.c",
+      "lines": 1624,
+      "median_s": 0.131
+    },
+    {
+      "file": "nc.c",
+      "lines": 2822,
+      "median_s": 0.171
+    },
+    {
+      "file": "wget.c",
+      "lines": 3619,
+      "median_s": 1.24
+    },
+    {
+      "file": "whoami.c",
+      "lines": 3056,
+      "median_s": 0.245
+    }
+  ]
+}

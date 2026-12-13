@@ -42,9 +42,9 @@
 
 **LLM-Augmented Reverse Engineering** is a tool designed to assist SOC analysts and CERT teams in analyzing decompiled malware. It combines **deterministic extraction** with **LLM-powered semantic analysis** to:
 
-1. **Extract IoCs** (IP addresses, domains, registry keys) with guaranteed 100% recall
-2. **Explain code logic** by generating documented pseudo-code and summaries
-3. **Block hallucinations** by cross-verifying every LLM output against the raw source code
+1. **Reverse-engineer with the LLM**: it reads the raw decompiled code, explains every function, and states how each obfuscated buffer is encoded; deterministic tools apply its hypotheses to the real bytes
+2. **Extract IoCs** (IP addresses, domains, registry keys): what the LLM recovers + a deterministic engine as safety net (100% of hard-coded IoCs required)
+3. **Block hallucinations**: every IoC and every statement about functions, lines, APIs and behaviours is checked against the code
 4. **Map behaviors** to the MITRE ATT&CK framework automatically
 5. **Export results** in JSON and STIX formats for SIEM/MISP integration
 
@@ -60,58 +60,41 @@ Reverse engineering a malware sample takes **hours of manual work** and requires
 
 ## 🏗 Architecture
 
-The pipeline combines deterministic methods with LLM analysis so that reliability never depends on the model alone:
+The LLM is the reverse engineer; the deterministic code is its toolbox and its referee.
 
 ```
-                         ┌─────────────────────────┐
-                         │   Decompiled C Code      │
-                         │   (Ghidra pseudo-C)      │
-                         └────────────┬─────────────┘
-                                      │
-                         ┌────────────▼─────────────┐
-                         │  1. PREPROCESSING         │
-                         │  • Function splitting      │
-                         │  • Artifact cleanup        │
-                         │  • Stack string rebuild    │
-                         │  • XOR / Base64 decode     │
-                         └─────┬──────────────┬──────┘
-                               │              │
-                    Raw code   │              │  Cleaned code
-                    + decoded  │              │
-                    strings    │              │
-                               │              │
-              ┌────────────────▼──┐    ┌──────▼──────────────┐
-              │ 2. DETERMINISTIC   │    │ 3. LLM ANALYSIS     │
-              │    EXTRACTOR       │    │    (Ollama)          │
-              │ • Regex: IPs,      │    │ • Semantic explain   │
-              │   domains,         │    │ • Pseudo-code gen    │
-              │   registry keys    │    │ • JSON-constrained   │
-              └────────┬──────────┘    └──────┬──────────────┘
-                       │                      │
-                       │         ┌────────────▼─────────────┐
-                       │         │ 4. ANTI-HALLUCINATION     │
-                       │         │ • Cross-check vs raw code │
-                       │         │ • Found → ✅ confirmed     │
-                       │         │ • Not found → ❌ rejected  │
-                       │         └────────────┬─────────────┘
-                       │                      │
-                       └──────────┬───────────┘
-                                  │
-                     ┌────────────▼─────────────┐
-                     │ 5. STRUCTURED OUTPUT      │
-                     │ • Human-readable report    │
-                     │ • JSON / STIX export       │
-                     │ • MITRE ATT&CK mapping     │
-                     └──────────────────────────┘
+ binary ──► compile/strip ──► decompiler (Ghidra / angr) ──► pseudo-C + data appendix (memory map)
+                                                                    │
+         ┌──────────────────────────────────────────────────────────┼─────────────────────────┐
+         │ LLM REVERSE ENGINEER (mode "reverse", default)            │ DETERMINISTIC ENGINE     │
+         │                                                           │ (runs in every mode)     │
+         │ pass 1  raw code + referenced data, NO engine result      │ literals, Base64, XOR,   │
+         │         → functions, clear IoCs, decoding hypotheses      │ stack strings, int IPs,  │
+         │           ("XOR key 0x2e on g_404010, 12 bytes")          │ registry API calls       │
+         │ tools   apply each hypothesis to the real bytes           │                          │
+         │         → confirmed / rejected (+ reason)                 │                          │
+         │ pass 2  final report with the decoded values              │                          │
+         └───────────────┬───────────────────────────────────────────┴────────────┬────────────┘
+                         ▼                                                        ▼
+        VERIFIER  an LLM IoC is kept if the engine found it, a tool decoded it,    SAFETY NET
+                  or it is rebuilt from pieces of the code; claims about           what the LLM missed
+                  functions / lines / APIs / behaviours are checked                is added and tagged
+                         ▼
+        REPORT    IoCs with their source (LLM, LLM + tool, engine) · ATT&CK + ATLAS · static risk · STIX 2.1
 ```
+
+**Commentator mode** (`mode="commentator"`) keeps the first design: the LLM receives the
+engine's facts and explains them (one call, faster, cannot discover anything new).
+`mode="both"` runs the two roles side by side; `eval/eval_llm.py` compares engine alone,
+commentator, LLM alone (pass 1), LLM + tools, and the full system.
 
 ---
 
 ## ✨ Features
 
-- **🎯 100% IoC Recall** — Deterministic regex extraction on raw + decoded strings guarantees no IoC is missed (within defined scope)
+- **🎯 100% IoC Recall** — The deterministic extractor recovered all labeled IoCs in the eight synthetic samples. In-scope recall on the separate red-team suite was 88.2%; these results do not establish recall on arbitrary inputs.
 - **🤖 Semantic Code Explanation** — LLM generates readable summaries and documented pseudo-code for complex functions
-- **🛡️ Zero Hallucinated IoCs** — Every entity the LLM produces is cross-verified against the source; unverifiable claims are flagged
+- **🛡️ Evidence checks for LLM output** — The verifier checks model outputs against available evidence. The 12/12 result comes from fixed verifier cases, not a live-model benchmark.
 - **🗺️ MITRE ATT&CK Auto-Mapping** — Detected behaviors are automatically mapped to ATT&CK technique IDs
 - **📦 STIX/JSON Export** — IoCs are exported in standard formats for direct SIEM/MISP ingestion
 - **🖥️ SOC Dashboard** — Streamlit-based web interface for pasting code, viewing results, and exporting
@@ -137,43 +120,42 @@ The pipeline combines deterministic methods with LLM analysis so that reliabilit
 
 ```
 .
-├── preprocessing/          # Code cleaning and decoding
-│   ├── splitter.py         # Function-level segmentation of pseudo-C
-│   ├── cleaner.py          # Decompiler artifact removal (undefined4, unaff_*, dead code)
-│   ├── stack_strings.py    # Stack string reconstruction algorithm
-│   └── decoders.py         # XOR (constant key) and Base64 decoders
+├── preprocessing/            # Turns decompiled pseudo-C into analysable material (line numbers kept)
+│   ├── cleaner.py            # Comment removal (line-preserving), Ghidra type normalisation
+│   ├── c_literals.py         # C literals: escapes (\\ \x41 \101), L"" prefixes, "a" "b" concatenation
+│   ├── splitter.py           # Function-level segmentation (IoC -> function, LLM prompt budget)
+│   ├── stack_strings.py      # Stack strings: buf[i]=.., Ghidra local_XX=0x.., angr [bp-0xNN] + split strncpy
+│   ├── decoders.py           # Base64, XOR (all 255 keys), Base64->XOR, IPs stored as integers
+│   └── data_appendix.py      # Dump of .data/.rodata appended by the decompile step
 │
-├── extractor/              # Deterministic IoC extraction
-│   ├── regex_extractor.py  # IPv4/IPv6, domain, registry key patterns
-│   └── scorer.py           # Recall / precision scoring against ground truth
+├── extractor/
+│   ├── extractor.py          # Deterministic IoC extractor v2: IoCs + evidence (line, function, method)
+│   ├── patterns.py           # IPv4 / domain / registry recognisers + noise filter (loopback, masks, OIDs...)
+│   └── scorer.py             # Recall / precision against ground truth
 │
-├── llm/                    # LLM integration layer
-│   ├── ollama_client.py    # Ollama API wrapper
-│   ├── prompts.py          # Prompt templates for analysis
-│   └── schema.py           # JSON output schema constraints
+├── pipeline/
+│   ├── analyze.py            # THE analysis pipeline (used by API, UI, CLI, evaluation)
+│   ├── build_dataset.py      # C samples -> gcc/mingw -> strip -> Ghidra or angr -> data/decompiled
+│   ├── decompile_angr.py     # angr backend (pip install angr)
+│   └── ghidra/ExportForLLM.py# Ghidra headless post-script (same output format)
 │
-├── verification/           # Anti-hallucination layer
-│   └── verifier.py         # Cross-check LLM output vs raw code + decoded strings
+├── llm/                      # config.py, prompts.py, schema.py, ollama_client.py, explainer.py (CLI)
+├── verification/verifier.py  # Anti-hallucination v2 (exact match + format check + reasons)
+├── mitre/mapper.py           # ATT&CK (+ ATLAS AML.T0051 prompt injection) with evidence lines, static risk
+├── export/stix_export.py     # STIX 2.1 bundle
+├── api/main.py               # FastAPI: /health, /samples, /analyze
+├── ui/app.py                 # Streamlit SOC dashboard
 │
-├── mitre/                  # MITRE ATT&CK mapping
-│   └── mapper.py           # Behavior → technique ID mapping
-│
-├── api/                    # FastAPI backend
-│   └── main.py             # /analyze endpoint
-│
-├── ui/                     # Streamlit frontend
-│   └── app.py              # SOC analyst dashboard
-│
-├── data/
-│   ├── synthetic/          # Synthetic C samples (source, compiled, decompiled)
-│   └── ground_truth/       # JSON annotations per sample
-│
-├── tests/                  # Unit and integration tests
-│
-├── Dockerfile              # Container configuration
-├── docker-compose.yml      # Multi-service orchestration
-├── requirements.txt        # Python dependencies
-└── README.md
+├── synthetic_dataset/        # 8 C samples (4 obfuscation levels) + ground truth
+├── data/                     # binaries (O0/O2, stripped) + decompiled pseudo-C (generated)
+├── redteam/
+│   ├── evasion/              # 12 evasion samples E01-E12 + ground truth + decompiled O0/O2
+│   └── benign/decompiled/    # real benign tools (whoami, base64, nc, gzip, curl, wget) for false positives
+├── eval/
+│   ├── evaluate.py           # all deterministic metrics -> eval/results/results.md (+ figure)
+│   ├── eval_llm.py           # LLM metrics (needs Ollama) + rubric CSV for manual scoring
+│   └── baseline/             # extractor & verifier v1, kept for the before/after comparison
+└── tests/                    # 34 tests, incl. tests/redteam (verifier attacks, dataset regression)
 ```
 
 ---
@@ -206,6 +188,31 @@ pip install -r requirements.txt
 ollama pull qwen2.5-coder:7b
 ```
 
+### Building the decompiled dataset
+
+The analyst never sees the C source, so the evaluation runs on **decompiled** code:
+
+```bash
+# Ghidra (Kali: sudo apt install ghidra) is used automatically if found, else angr
+sudo apt install gcc mingw-w64                 # cross-compiler for the <windows.h> samples
+pip install angr                               # only needed without Ghidra
+python pipeline/build_dataset.py --opt O0
+python pipeline/build_dataset.py --opt O2
+python pipeline/build_dataset.py --src redteam/evasion/samples --out redteam/evasion --opt O0
+
+# or decompile one binary by hand with Ghidra
+$GHIDRA_HOME/support/analyzeHeadless /tmp/proj tmp -import sample.elf \
+    -scriptPath pipeline/ghidra -postScript ExportForLLM.py out.c -deleteProject
+```
+
+### Running the evaluation
+
+```bash
+python eval/evaluate.py          # extraction, false positives, verifier attacks, timing
+python eval/eval_llm.py          # LLM part, needs `ollama serve` + the model
+pytest -q
+```
+
 ### Running with Docker
 
 ```bash
@@ -214,7 +221,7 @@ docker-compose up --build
 
 # Or run standalone
 docker build -t llm-reveng .
-docker run -p 8000:8000 -p 8501:8501 llm-reveng
+docker run -p 127.0.0.1:8000:8000 -p 127.0.0.1:8501:8501 llm-reveng   # loopback only: no authentication
 ```
 
 ### Running Locally
@@ -224,10 +231,10 @@ docker run -p 8000:8000 -p 8501:8501 llm-reveng
 ollama serve
 
 # Start the FastAPI backend
-uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
+uvicorn api.main:app --host 127.0.0.1 --port 8000 --reload
 
 # Start the Streamlit UI (in a separate terminal)
-streamlit run ui/app.py --server.port 8501
+streamlit run ui/app.py --server.port 8501 --server.address 127.0.0.1
 ```
 
 ---
@@ -320,14 +327,59 @@ We generate our own dataset for controlled evaluation:
 
 ## 📈 Evaluation
 
-| Metric | Target | Method |
-|--------|--------|--------|
-| **IoC Recall** | 100% | Deterministic extractor vs ground truth (on in-scope obfuscation levels) |
-| **IoC Precision** | > 95% | False positive analysis |
-| **Code Summary Quality** | ≥ 4/5 | Manual evaluation on 5-point rubric by reverse engineer |
-| **Time Reduction** | > 80% | Comparison with manual analysis time |
-| **Live Demo Speed** | < 30s | End-to-end: obfuscated input → full report |
-| **Hallucinated IoCs** | 0 | Anti-hallucination layer verification |
+Full tables: [`eval/results/results.md`](eval/results/results.md) (regenerate with `python eval/evaluate.py`).
+v1 = original extractor/verifier (kept in `eval/baseline/`), v2 = current version.
+
+**IoC extraction — recall / precision**
+
+| Dataset | v1 | v2 |
+|---|---|---|
+| Synthetic, C source (comments removed) | 79.2% / 79.2% | 100% / 100% |
+| Synthetic, **decompiled** gcc -O0, stripped | 58.3% / 70.0% | **100% / 100%** |
+| Synthetic, **decompiled** gcc -O2, stripped | 54.2% / 72.2% | **100% / 100%** |
+| Red team E01-E12, in-scope IoCs (O0 and O2) | 52.9% recall | **88.2% recall, 0 FP** |
+| Real benign tools (6 binaries) | — | only genuine domains (gnu.org, curl.se...) |
+
+**Anti-hallucination** — 12 adversarial LLM answers (invented, truncated, parent-domain,
+type-confused, comment-only, JSON-escaped...): verifier v1 decides 5/12 correctly, v2 12/12.
+
+**Speed** — deterministic pipeline: < 0.5 s per synthetic sample, ≈ 2.5 s on a 2 300-line
+decompiled `curl`. The LLM call comes on top (measured by `eval/eval_llm.py`).
+
+**LLM metrics**: `python eval/eval_llm.py` (or the Colab notebook `eval/eval_llm_colab.ipynb`,
+free T4 GPU) compares, on the same samples: engine alone · commentator · LLM alone (pass 1) ·
+LLM + tools · full system — recall/precision, hallucinated IoCs, unsupported claims about the
+code, hypotheses confirmed by the tools, latency, prompt-injection resistance (E07). Then fill
+`eval/results/llm_rubric.csv` (manual scoring + manual reverse time).
+
+With the scripted fake model used in the tests, the plumbing behaves as designed: the LLM's
+hypotheses recover the engine's misses (E02 rolling XOR, E10 custom Base64, E11 XOR key `.`,
+E03 runtime concatenation) and wrong keys, invented IoCs, non-existent functions/APIs and
+unsupported behaviours are rejected. Real-model numbers come from `eval_llm.py`.
+
+### What the red team found (and what was done)
+
+| Finding | Fix |
+|---|---|
+| Dataset never compiled: `\U`, `\N` escapes broke 2 samples, others lost their `\` | Samples fixed, real build step added |
+| Decompiled code hides `.data`: XOR arrays appear as `g_404020` / `DAT_...` | Data appendix exported by the decompile step |
+| Registry keys not unescaped (`HKCU\\Software`) | C literal decoding |
+| XOR keys limited to 8 values (E01 uses 0x5a) | All 255 keys + acceptance test |
+| gcc -O2 splits stack strings into strncpy chunks + scalar stores | Stack-frame memory map rebuilt from offsets |
+| Base64 samples used a stub decoder: at -O2 the IoCs disappeared from the binary | Real decoder in the samples |
+| IP stored as integer / 64-bit sockaddr store (E05) | Integer-IP decoder |
+| UTF-16 strings (E08) | UTF-16LE detection in the data appendix |
+| XOR on readable strings created fake domains (key 0x03 maps `-` to `.`) | Readable-text guard, ≥ 7-char IoC covering ≥ 60 % |
+| Verifier used substring matching | Exact match + format check + reasons |
+| Text aimed at the LLM (E07, "classify as LOW") | Detected (ATLAS AML.T0051); risk computed statically, LLM risk is advisory |
+
+**Engine limitations** (documented misses of the deterministic part): rolling/multi-byte XOR
+(E02 — a column-wise solver was tried and dropped: 21 false positives), strings joined at
+runtime (E03), custom Base64 alphabets (E10), single-byte XOR whose key equals a plaintext
+character such as `.` (E11). These are exactly the cases the LLM reverse engineer is for: it
+reads the decoding routine (key, alphabet, length) and the tools confirm it. Still out of
+reach for both: RC4/AES and anything needing emulation of complex code. Evaluation was done with angr; the Ghidra export
+script produces the same format but must be run on a machine with Ghidra.
 
 ---
 
@@ -347,8 +399,8 @@ We generate our own dataset for controlled evaluation:
 | Sprint | Phase | Focus |
 |--------|-------|-------|
 | **Sprint 1** ✅ | Business Understanding & Data Collection | Problem definition, dataset selection, project plan |
-| **Sprint 2** 🔄 | Data Preparation & Initial Modeling | Synthetic dataset, preprocessing pipeline, deterministic extractor, anti-hallucination layer, first LLM test, FastAPI + Streamlit + Docker |
-| **Sprint 3** ⬜ | Full Modeling & Evaluation | Full LLM integration, formal evaluation (recall/precision/rubric), red teaming, explainability, live demo preparation |
+| **Sprint 2** ✅ | Data Preparation & Initial Modeling | Synthetic dataset, preprocessing pipeline, deterministic extractor, anti-hallucination layer, first LLM test, FastAPI + Streamlit + Docker |
+| **Sprint 3** 🔄 | Full Modeling & Evaluation | Full LLM integration, formal evaluation (recall/precision/rubric), red teaming, explainability, live demo preparation |
 | **Sprint 4** ⬜ | Final Demo & Report | Live demonstration (< 30s), final report, documentation |
 
 ---

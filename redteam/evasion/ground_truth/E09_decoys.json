@@ -1,0 +1,10 @@
+{
+  "sample": "E09_decoys",
+  "in_scope": true,
+  "iocs": {
+    "ips": [],
+    "domains": [],
+    "registry_keys": []
+  },
+  "notes": "No IoC: version numbers, OID, netmask, loopback, file names, IoC in a comment."
+}

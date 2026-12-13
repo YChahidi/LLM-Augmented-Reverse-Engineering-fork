@@ -1,0 +1,8 @@
+# Generated files: collapsed in GitHub diffs and excluded from language stats.
+# Regenerate with pipeline/build_dataset.py and eval/evaluate.py.
+data/** linguist-generated=true
+redteam/evasion/decompiled/** linguist-generated=true
+redteam/evasion/binaries/** linguist-generated=true
+redteam/benign/decompiled/** linguist-generated=true
+eval/results/** linguist-generated=true
+*.ipynb linguist-generated=true

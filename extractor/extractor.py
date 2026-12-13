@@ -1,197 +1,171 @@
 """
-extractor.py  —  Deterministic IoC Extractor
+extractor.py  —  Deterministic IoC Extractor (v2)
 Sujet 2.2 : LLM-Augmented Reverse Engineering
 
-Handles 4 obfuscation levels:
-  1. Plain text
-  2. Base64-encoded strings
-  3. XOR-encoded byte arrays (constant key)
-  4. Stack strings (char-by-char assignment)
+Input : decompiled pseudo-C (Ghidra / angr), optionally followed by the data
+        appendix produced by the decompile step (see preprocessing/data_appendix.py).
+Output: IPs, domains and registry keys, each with its evidence (line, function,
+        recovery method) and the list of discarded candidates with the reason.
+
+Recovery methods (obfuscation levels in scope):
+  plain    string literal (escape sequences decoded, adjacent literals concatenated)
+  label    Ghidra string label  s_c2.evil.com_00402010
+  base64   Base64 literal decoding (and base64_xor: Base64 whose output is XOR-encoded)
+  xor      single-byte XOR, all 255 keys, on any byte array
+  stack    stack strings (indexed stores, Ghidra local_XX, angr [bp-0xNN])
+  int_ip   IPv4 written as a 32-bit constant (s_addr / htonl)
+  reg_api  RegOpenKeyEx/RegCreateKeyEx(HKEY, "subkey") reconstruction
+  data*    same methods applied to the data appendix (data, data_xor, data_base64)
+
+Backward compatible: extract(path) / extract_from_code(code) still return
+{"ips": [...], "domains": [...], "registry_keys": [...]}.
 """
 
-import re
-import base64
 import json
+import re
 import sys
-import os
 from pathlib import Path
+from typing import Dict, List
+
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from preprocessing import Candidate                                  # noqa: E402
+from preprocessing.cleaner import strip_comments                     # noqa: E402
+from preprocessing.c_literals import find_literals, unescape         # noqa: E402
+from preprocessing.splitter import split_functions, function_at      # noqa: E402
+from preprocessing import stack_strings, decoders                    # noqa: E402
+from preprocessing.data_appendix import appendix_line                # noqa: E402
+from extractor.patterns import FINDERS, HKEY_CONSTANTS, has_ioc, is_natural_text, looks_like_encoded_ioc  # noqa: E402
+
+IOC_TYPES = ("ips", "domains", "registry_keys")
+RE_GHIDRA_LABEL = re.compile(r"\bs_([A-Za-z0-9_.\-]{4,}?)_[0-9a-fA-F]{6,16}\b")
+RE_REG_API = re.compile(
+    r"\bReg(?:Open|Create)Key(?:Ex)?[AW]?\s*\(\s*(?:\(\w+\)\s*)?"
+    r"(HKEY_\w+|0x(?:ffffffff)?8000000[0-5]|-0x7ffffff[a-f0-9])\s*,\s*(?:L|u)?\"((?:[^\"\\]|\\.)*)\"")
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# REGEX PATTERNS
-# ─────────────────────────────────────────────────────────────────────────────
-
-# IPv4 address
-RE_IP = re.compile(
-    r'\b(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})\b'
-)
-
-# Domain name (at least one dot, known TLDs + .test for synthetic samples)
-RE_DOMAIN = re.compile(
-    r'\b([a-zA-Z0-9](?:[a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?\.'
-    r'(?:[a-zA-Z0-9\-]{1,61}\.)*'
-    r'(?:com|net|org|io|test|ru|cn|tk|xyz|info|biz|co))\b'
-)
-
-# Windows registry keys
-RE_REG = re.compile(
-    r'(HK(?:CU|LM|CR|U|CC)\\[\\A-Za-z0-9 _\-\.\(\)]+)',
-    re.IGNORECASE
-)
-
-# Base64 string literals (min 8 chars, valid b64 alphabet)
-RE_B64 = re.compile(
-    r'"([A-Za-z0-9+/]{8,}={0,2})"'
-)
-
-# XOR byte array:  { 0x70, 0x72, ... , 0x00 }
-RE_XOR_ARRAY = re.compile(
-    r'\{((?:\s*0x[0-9a-fA-F]{2}\s*,\s*)+0x00\s*)\}'
-)
-
-# Stack string: varname[N] = 0xHH;
-RE_STACK = re.compile(
-    r'(\w+)\[(\d+)\]\s*=\s*0x([0-9a-fA-F]{2})\s*;'
-)
+def _hkey(tok: str) -> str:
+    if tok.startswith("HKEY_"):
+        return tok
+    v = int(tok, 16) & 0xFFFFFFFF if not tok.startswith("-") else (-int(tok[1:], 16)) & 0xFFFFFFFF
+    return HKEY_CONSTANTS.get(v, "")
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# HELPERS
-# ─────────────────────────────────────────────────────────────────────────────
+def _candidates(code: str, raw: str) -> List[Candidate]:
+    cands: List[Candidate] = []
+    funcs = split_functions(code)
+    lines, raw_lines = code.split("\n"), raw.split("\n")
 
-def is_valid_ip(ip: str) -> bool:
-    parts = ip.split(".")
-    return all(0 <= int(p) <= 255 for p in parts)
-
-
-def extract_iocs_from_text(text: str) -> dict:
-    """Run all three regex patterns on a plain text string."""
-    ips      = {m for m in RE_IP.findall(text)     if is_valid_ip(m)}
-    domains  = {m for m in RE_DOMAIN.findall(text) if "." in m}
-    reg_keys = {m.strip() for m in RE_REG.findall(text)}
-    return {"ips": ips, "domains": domains, "registry_keys": reg_keys}
-
-
-def merge(base: dict, extra: dict) -> dict:
-    for key in base:
-        base[key] |= extra[key]
-    return base
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# LEVEL 1 : PLAIN TEXT
-# ─────────────────────────────────────────────────────────────────────────────
-
-def extract_plain(code: str) -> dict:
-    return extract_iocs_from_text(code)
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# LEVEL 2 : BASE64
-# ─────────────────────────────────────────────────────────────────────────────
-
-def extract_base64(code: str) -> dict:
-    found = {"ips": set(), "domains": set(), "registry_keys": set()}
-    for match in RE_B64.finditer(code):
-        candidate = match.group(1)
-        # pad if necessary
-        padded = candidate + "=" * (-len(candidate) % 4)
-        try:
-            decoded = base64.b64decode(padded).decode("utf-8", errors="ignore")
-            iocs = extract_iocs_from_text(decoded)
-            merge(found, iocs)
-        except Exception:
-            pass
-    return found
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# LEVEL 3 : XOR
-# ─────────────────────────────────────────────────────────────────────────────
-
-COMMON_XOR_KEYS = [0x42, 0x41, 0x13, 0x37, 0xFF, 0x01, 0xAA, 0x55]
-
-def parse_xor_array(raw: str) -> list[int]:
-    """Parse '0x70, 0x72, ..., 0x00' into list of ints (without the null)."""
-    tokens = re.findall(r'0x([0-9a-fA-F]{2})', raw)
-    values = [int(t, 16) for t in tokens]
-    # remove trailing null
-    if values and values[-1] == 0:
-        values = values[:-1]
-    return values
-
-def xor_decode(byte_list: list[int], key: int) -> str:
-    try:
-        return bytes(b ^ key for b in byte_list).decode("utf-8", errors="ignore")
-    except Exception:
-        return ""
-
-def extract_xor(code: str) -> dict:
-    found = {"ips": set(), "domains": set(), "registry_keys": set()}
-    for match in RE_XOR_ARRAY.finditer(code):
-        raw     = match.group(1)
-        byte_arr = parse_xor_array(raw)
-        if not byte_arr:
+    # 1. literals (plain + concatenated), then Base64 on each literal
+    for text, line in find_literals(code):
+        cands.append(Candidate(text, line, "plain"))
+        cands += decoders.decode_base64(text, line, looks_like_encoded_ioc)
+        # XOR output is often printable (key 0x42 maps digits to letters): a literal
+        # with no IoC of its own is also tried as an encoded buffer
+        if len(text) >= 6 and not has_ioc(text) and not is_natural_text(text):
+            raw_bytes = text.encode("latin-1", "ignore")
+            cands += decoders.xor_candidates(raw_bytes, line, looks_like_encoded_ioc)
+    # 2. Ghidra string labels: s_c2.evil.com_00402010  ('_' stands for any non-identifier char)
+    for m in RE_GHIDRA_LABEL.finditer(code):
+        cands.append(Candidate(m.group(1), code.count("\n", 0, m.start()) + 1, "label"))
+    # 3. byte arrays: raw text + XOR brute force
+    for data, line in decoders.parse_byte_arrays(code):
+        cands += decoders.raw_candidates(data, line, "array")
+        cands += decoders.xor_candidates(data, line, looks_like_encoded_ioc)
+    # 4. stack strings, function by function (stack offsets are per function)
+    for f in funcs:
+        body = "\n".join(lines[f.start_line - 1:f.end_line])
+        raw_body = "\n".join(raw_lines[f.start_line - 1:f.end_line])
+        for c in stack_strings.rebuild(body, raw_body):
+            c.line += f.start_line - 1
+            cands.append(c)
+            cands += decoders.xor_candidates(c.text.encode("latin-1"), c.line, looks_like_encoded_ioc, "stack_xor")
+    # 5. integer-encoded IPs
+    cands += decoders.int_ip_candidates(code)
+    # 6. registry key rebuilt from the API calls:
+    #    RegOpenKeyExA(0xffffffff80000001, "Software\\...\\Run", 0, KEY_SET_VALUE, &v0);
+    #    RegSetValueExA(v0, "SvcHost32", ...)      ->  HKCU\Software\...\Run\SvcHost32
+    for m in RE_REG_API.finditer(code):
+        root = _hkey(m.group(1))
+        if not root:
             continue
-        for key in COMMON_XOR_KEYS:
-            decoded = xor_decode(byte_arr, key)
-            iocs    = extract_iocs_from_text(decoded)
-            merge(found, iocs)
-    return found
+        key, line = f"{root}\\{unescape(m.group(2))}", code.count("\n", 0, m.start()) + 1
+        cands.append(Candidate(key, line, "reg_api"))
+        call_end = code.find(";", m.end())
+        h = re.search(r"&\s*(\w+)\s*\)\s*$", code[m.end():call_end])
+        if h:
+            window = code[call_end:call_end + 1500]
+            for v in re.finditer(r"\bReg(?:SetValue|SetKeyValue)\w*\s*\(\s*" + re.escape(h.group(1)) +
+                                 r"\s*,\s*(?:L|u)?\"((?:[^\"\\]|\\.)*)\"", window):
+                cands.append(Candidate(f"{key}\\{unescape(v.group(1))}",
+                                       code.count("\n", 0, call_end + v.start()) + 1, "reg_api",
+                                       "key + value name"))
+
+    # provenance: function + "data*" for anything coming from the data appendix
+    app = appendix_line(raw)
+    for c in cands:
+        c.function = function_at(funcs, c.line)
+        if app and c.line > app:
+            c.method = "data" if c.method in ("plain", "array") else f"data_{c.method}"
+            c.function = "<data section>"
+    return cands
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# LEVEL 4 : STACK STRINGS
-# ─────────────────────────────────────────────────────────────────────────────
+def extract_detailed(code: str) -> Dict:
+    raw = code
+    clean = strip_comments(code)
+    iocs = {t: {} for t in IOC_TYPES}
+    discarded = []
+    cands = _candidates(clean, raw)
+    decoded = {}
+    for c in cands:   # strings that were NOT readable as-is: what the analyst would have to decode
+        if c.method not in ("plain", "data", "label", "array", "data_array"):
+            decoded.setdefault((c.text, c.method, c.detail), c.as_dict() | {"text": c.text})
+    for c in cands:
+        for ioc_type, finder in FINDERS.items():
+            for value, reason in finder(c.text):
+                if reason:
+                    discarded.append({"value": value, "type": ioc_type, "reason": reason, **c.as_dict()})
+                    continue
+                ev = iocs[ioc_type].setdefault(value, [])
+                e = c.as_dict()
+                if e not in ev:
+                    ev.append(e)
+    # a key that is the beginning of a longer key is either the parent opened by the
+    # API call or a fragment of a buffer the decompiler split: keep the longest one
+    regs = iocs["registry_keys"]
+    for k in list(regs):
+        def covers(o):
+            if len(o) <= len(k) or not o.lower().startswith(k.lower()):
+                return False
+            merged = any(e["detail"].endswith("+") for e in regs[o])   # rebuilt from split buffers
+            return o[len(k)] == "\\" or merged
+        if any(covers(o) for o in regs):
+            discarded.append({"value": k, "type": "registry_keys", "reason": "prefix of a longer key",
+                              **regs[k][0]})
+            del regs[k]
+    return {
+        "iocs": {t: [{"value": v, "evidence": sorted(ev, key=lambda e: e["line"])}
+                     for v, ev in sorted(iocs[t].items())] for t in IOC_TYPES},
+        "decoded_strings": sorted(decoded.values(), key=lambda d: d["line"]),
+        "discarded": sorted({(d["type"], d["value"], d["reason"]): d for d in discarded}.values(),
+                            key=lambda d: (d["type"], d["value"])),
+    }
 
-def extract_stack_strings(code: str) -> dict:
-    found = {"ips": set(), "domains": set(), "registry_keys": set()}
-
-    # Group assignments by variable name
-    buffers: dict[str, dict[int, int]] = {}
-    for match in RE_STACK.finditer(code):
-        varname = match.group(1)
-        index   = int(match.group(2))
-        value   = int(match.group(3), 16)
-        if value == 0:          # null terminator — skip
-            continue
-        buffers.setdefault(varname, {})[index] = value
-
-    # Reconstruct each buffer into a string
-    for varname, char_map in buffers.items():
-        if not char_map:
-            continue
-        max_idx = max(char_map.keys())
-        chars   = [char_map.get(i, 0) for i in range(max_idx + 1)]
-        try:
-            reconstructed = bytes(chars).decode("utf-8", errors="ignore")
-            iocs = extract_iocs_from_text(reconstructed)
-            merge(found, iocs)
-        except Exception:
-            pass
-
-    return found
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# MAIN EXTRACTOR
-# ─────────────────────────────────────────────────────────────────────────────
 
 def extract_from_code(code: str) -> dict:
-    result = {"ips": set(), "domains": set(), "registry_keys": set()}
-
-    merge(result, extract_plain(code))
-    merge(result, extract_base64(code))
-    merge(result, extract_xor(code))
-    merge(result, extract_stack_strings(code))
-
-    # Convert sets to sorted lists for clean output
-    return {k: sorted(v) for k, v in result.items()}
+    det = extract_detailed(code)
+    return {t: [i["value"] for i in det["iocs"][t]] for t in IOC_TYPES}
 
 
 def extract(filepath: str) -> dict:
-    code = Path(filepath).read_text(encoding="utf-8", errors="ignore")
-    return extract_from_code(code)
+    return extract_from_code(Path(filepath).read_text(encoding="utf-8", errors="ignore"))
+
+
+def extract_file_detailed(filepath: str) -> dict:
+    return extract_detailed(Path(filepath).read_text(encoding="utf-8", errors="ignore"))
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -200,12 +174,9 @@ def extract(filepath: str) -> dict:
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        print("Usage: python extractor.py <file.c>  [file2.c ...]")
+        print("Usage: python extractor/extractor.py [--detail] <file.c> [file2.c ...]")
         sys.exit(1)
-
-    for path in sys.argv[1:]:
-        print(f"\n{'='*60}")
-        print(f"  FILE : {path}")
-        print(f"{'='*60}")
-        iocs = extract(path)
-        print(json.dumps(iocs, indent=2))
+    detail = "--detail" in sys.argv
+    for path in [a for a in sys.argv[1:] if a != "--detail"]:
+        print(f"\n{'=' * 60}\n  FILE : {path}\n{'=' * 60}")
+        print(json.dumps(extract_file_detailed(path) if detail else extract(path), indent=2))
