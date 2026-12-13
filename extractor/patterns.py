@@ -108,3 +108,16 @@ def is_valid(ioc_type: str, value: str) -> bool:
 
 def has_ioc(text: str) -> bool:
     return any(r is None for f in FINDERS.values() for _, r in f(text))
+
+
+def ioc_coverage(text: str) -> float:
+    """Share of `text` taken by its longest valid IoC (0 if none)."""
+    best = max((len(v) for f in FINDERS.values() for v, r in f(text) if r is None), default=0)
+    return best / len(text) if text else 0.0
+
+
+def looks_like_encoded_ioc(text: str) -> bool:
+    """Acceptance test for a brute-forced XOR key: an encoded buffer normally holds
+    one IoC and little else. Without this, key 0x0e turns spaces into dots and any
+    sentence becomes a list of 'domains'."""
+    return ioc_coverage(text.strip()) >= 0.6

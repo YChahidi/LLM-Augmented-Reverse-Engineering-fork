@@ -37,7 +37,7 @@ from preprocessing.c_literals import find_literals, unescape         # noqa: E40
 from preprocessing.splitter import split_functions, function_at      # noqa: E402
 from preprocessing import stack_strings, decoders                    # noqa: E402
 from preprocessing.data_appendix import appendix_line                # noqa: E402
-from extractor.patterns import FINDERS, HKEY_CONSTANTS, has_ioc, normalize_reg  # noqa: E402
+from extractor.patterns import FINDERS, HKEY_CONSTANTS, has_ioc, looks_like_encoded_ioc  # noqa: E402
 
 IOC_TYPES = ("ips", "domains", "registry_keys")
 RE_GHIDRA_LABEL = re.compile(r"\bs_([A-Za-z0-9_.\-]{4,}?)_[0-9a-fA-F]{6,16}\b")
@@ -62,13 +62,17 @@ def _candidates(code: str, raw: str) -> List[Candidate]:
     for text, line in find_literals(code):
         cands.append(Candidate(text, line, "plain"))
         cands += decoders.decode_base64(text, line)
+        # XOR output is often printable (key 0x42 maps digits to letters): a literal
+        # with no IoC of its own is also tried as an encoded buffer
+        if len(text) >= 6 and not has_ioc(text):
+            cands += decoders.xor_candidates(text.encode("latin-1", "ignore"), line, looks_like_encoded_ioc)
     # 2. Ghidra string labels: s_c2.evil.com_00402010  ('_' stands for any non-identifier char)
     for m in RE_GHIDRA_LABEL.finditer(code):
         cands.append(Candidate(m.group(1), code.count("\n", 0, m.start()) + 1, "label"))
     # 3. byte arrays: raw text + XOR brute force
     for data, line in decoders.parse_byte_arrays(code):
         cands += decoders.raw_candidates(data, line, "array")
-        cands += decoders.xor_candidates(data, line, has_ioc)
+        cands += decoders.xor_candidates(data, line, looks_like_encoded_ioc)
     # 4. stack strings, function by function (stack offsets are per function)
     for f in funcs:
         body = "\n".join(lines[f.start_line - 1:f.end_line])
@@ -76,7 +80,7 @@ def _candidates(code: str, raw: str) -> List[Candidate]:
         for c in stack_strings.rebuild(body, raw_body):
             c.line += f.start_line - 1
             cands.append(c)
-            cands += decoders.xor_candidates(c.text.encode("latin-1"), c.line, has_ioc, "stack_xor")
+            cands += decoders.xor_candidates(c.text.encode("latin-1"), c.line, looks_like_encoded_ioc, "stack_xor")
     # 5. integer-encoded IPs
     cands += decoders.int_ip_candidates(code)
     # 6. registry key rebuilt from the API call
