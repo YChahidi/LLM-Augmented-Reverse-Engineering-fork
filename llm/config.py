@@ -3,7 +3,8 @@ import os
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 DEFAULT_MODEL = os.environ.get("DEFAULT_MODEL", "qwen2.5-coder:7b")
-TIMEOUT_S = int(os.environ.get("OLLAMA_TIMEOUT", "180"))
+# per call; pass 2 on a large PE (~6k tokens in, ~1k out) takes > 3 min on a free T4
+TIMEOUT_S = int(os.environ.get("OLLAMA_TIMEOUT", "420"))
 # Context window requested from Ollama. Ollama's server default is 4096 tokens and it
 # silently truncates longer prompts (seen on Colab: prompt_eval_count stuck at 4098 and an
 # empty answer on the PE samples). Set OLLAMA_CONTEXT_LENGTH on the server as well.

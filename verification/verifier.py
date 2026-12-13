@@ -50,6 +50,9 @@ def normalize(category: str, value: str) -> str:
     v = value.strip().strip("\"'`").strip()
     if category == "registry_keys":
         v = re.sub(r"\\\\+", r"\\", v)          # JSON-escaped "\\\\" -> "\\"
+        # native NT form, as used by drivers / ntdll: \Registry\Machine\... = HKLM\...
+        v = re.sub(r"^\\?Registry\\Machine\\", lambda m: "HKLM\\", v, flags=re.I)
+        v = re.sub(r"^\\?Registry\\User\\", lambda m: "HKU\\", v, flags=re.I)
         m = RE_REG.fullmatch(v)
         return normalize_reg(m.group(1), m.group(2)) if m else v
     if category == "domains":
@@ -118,6 +121,9 @@ def verify_llm_iocs(llm_iocs: Dict[str, List[str]], raw_code: str,
             if not isinstance(raw_item, str) or not raw_item.strip():
                 continue
             item = normalize(cat, raw_item)
+            if cat == "registry_keys":      # Windows registry paths are case-insensitive
+                canon = {d.lower(): d for d in det[cat] | tool[cat]}
+                item = canon.get(item.lower(), item)
             if not is_valid(cat, item):
                 reject(cat, item, "not a valid " + cat[:-1].replace("_", " "), hallucinated)
                 continue

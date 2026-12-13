@@ -133,8 +133,18 @@ def _run_reverse(code: str, model: Optional[str], det_simple: Dict) -> Dict:
     out["tool_results"] = results
     tool_iocs = _merge(*[r["iocs"] for r in results if r["status"] == "confirmed"])
     out["tool_iocs"] = tool_iocs
+    # pass 2 only needs the functions the model itself pointed at (its pass-1 analysis is
+    # in the prompt): on large PE files resending all the code made pass 2 time out
+    named = {f["name"] for f in p1["functions"]} | {str(h.get("function")) for h in p1["decoding_hypotheses"]}
+    named |= {"main", "WinMain"}
+    clean = strip_comments(code.split(MARKER)[0])
+    keep = [f for f in split_functions(clean) if f.name in named]
+    llm_code2 = "\n\n".join(_numbered(f.text, f.start_line) for f in keep) if keep else llm_code
+    if len(llm_code2) > len(llm_code):
+        llm_code2 = llm_code
+    out["pass2_functions"] = [f.name for f in keep] if keep else "all (none matched)"
     r2 = ollama_client.generate_json(prompts.PASS2_SYSTEM,
-                                     prompts.build_pass2_prompt(llm_code, data, p1, results), model)
+                                     prompts.build_pass2_prompt(llm_code2, data, p1, results), model)
     out["metrics"]["pass2"] = r2.get("metrics", {})
     if r2["ok"]:
         p2, issues = schema.validate_pass2(r2["data"])

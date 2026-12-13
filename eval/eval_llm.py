@@ -51,7 +51,9 @@ CONFIGS = ["engine", "commentator", "llm_alone", "llm_tools", "llm_tools_checked
 
 
 def _norm(d):
-    return {t: {normalize(t, v) for v in (d or {}).get(t, []) if isinstance(v, str) and v.strip()} for t in TYPES}
+    out = {t: {normalize(t, v) for v in (d or {}).get(t, []) if isinstance(v, str) and v.strip()} for t in TYPES}
+    out["registry_keys"] = {v.lower() for v in out["registry_keys"]}     # case-insensitive
+    return out
 
 
 def _score(pred, gt):
