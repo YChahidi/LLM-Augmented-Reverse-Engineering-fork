@@ -211,6 +211,7 @@ $GHIDRA_HOME/support/analyzeHeadless /tmp/proj tmp -import sample.elf \
 ```bash
 python eval/evaluate.py          # extraction, false positives, verifier attacks, timing
 python eval/eval_llm.py          # LLM part, needs `ollama serve` + the model
+DECOMPILER=ghidra python eval/evaluate.py   # same on the Ghidra output (eval/results/ghidra/)
 pytest -q
 ```
 
