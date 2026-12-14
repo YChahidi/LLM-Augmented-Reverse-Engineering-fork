@@ -346,16 +346,24 @@ type-confused, comment-only, JSON-escaped...): verifier v1 decides 5/12 correctl
 **Speed** — deterministic pipeline: < 0.5 s per synthetic sample, ≈ 2.5 s on a 2 300-line
 decompiled `curl`. The LLM call comes on top (measured by `eval/eval_llm.py`).
 
-**LLM metrics**: `python eval/eval_llm.py` (or the Colab notebook `eval/eval_llm_colab.ipynb`,
-free T4 GPU) compares, on the same samples: engine alone · commentator · LLM alone (pass 1) ·
-LLM + tools · full system — recall/precision, hallucinated IoCs, unsupported claims about the
-code, hypotheses confirmed by the tools, latency, prompt-injection resistance (E07). Then fill
-`eval/results/llm_rubric.csv` (manual scoring + manual reverse time).
+**LLM metrics** (`qwen2.5-coder:7b`, Colab T4, 20 decompiled samples): five iterations, each in
+`eval/results/llm_v*_*/` with a README saying what changed and what went wrong.
 
-With the scripted fake model used in the tests, the plumbing behaves as designed: the LLM's
-hypotheses recover the engine's misses (E02 rolling XOR, E10 custom Base64, E11 XOR key `.`,
-E03 runtime concatenation) and wrong keys, invented IoCs, non-existent functions/APIs and
-unsupported behaviours are rejected. Real-model numbers come from `eval_llm.py`.
+| Run | What changed | Full system recall / precision |
+|---|---|---|
+| v1 | LLM as commentator (prompts truncated at 4096 tokens on PE files) | — |
+| v2 | LLM-first reverse engineering (test values leaked into prompt examples) | 97.8 % / 100 % |
+| v3 | clean prompt | 93.5 % / 97.7 % |
+| v4 | correction round, injection removed, possible values | 93.5 % / 100 % |
+| v5 | diagnostic rejection reasons, tolerant tools, branch enumeration | 89.1 % / 100 % |
+| final tools, replay of v4 and v5 hypotheses | tolerance to the slips seen in v5 | **97.8 % / 100 %** (100 % recall with possible values) |
+
+Engine alone: 84.8 % / 100 %. LLM alone: ~30 % recall — the LLM needs the tools, and the full
+system finds what neither finds alone (E02 rolling XOR, E10 custom Base64, E11, E12 two layers).
+Unsupported claims about the code: < 1 %. The 7B makes different small slips at each run
+(an address written in the wrong base, a pointer named instead of the table): making the tools
+tolerant to them mattered more than the prompt. It also rates the prompt-injection sample E07
+"benign" in every run, even with the injection text removed: the risk level is computed statically.
 
 ### What the red team found (and what was done)
 
