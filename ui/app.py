@@ -140,6 +140,10 @@ st.title("🔬 LLM-Augmented Reverse Engineering")
 st.caption("Deterministic IoC extraction with evidence • LLM explanation • Anti-hallucination • ATT&CK • STIX 2.1")
 code_input = st.text_area("Decompiled pseudo-C (Ghidra / angr, with data appendix):", value=default_code, height=220)
 if st.button("🚀 Analyze", type="primary"):
+    if not code_input.strip():                     # same rule as the API (HTTP 400 on an empty payload)
+        st.session_state.pop("result", None)
+        st.warning("Paste decompiled code or pick a sample first.")
+        st.stop()
     with st.spinner("Running the pipeline..."):
         st.session_state["result"] = analyze(code_input, model=selected_model, use_llm=use_llm,
                                              sample_name=sample_label, mode=mode)
