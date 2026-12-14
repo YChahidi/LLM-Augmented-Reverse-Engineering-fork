@@ -47,8 +47,9 @@ from verification.verifier import normalize           # noqa: E402
 
 OUT = Path(os.environ.get("EVAL_OUT_DIR", ROOT / "eval" / "results"))
 TYPES = ("ips", "domains", "registry_keys")
-SETS = [(ROOT / "data" / "decompiled" / "angr-O0", ROOT / "synthetic_dataset" / "ground_truth"),
-        (ROOT / "redteam" / "evasion" / "decompiled" / "angr-O0", ROOT / "redteam" / "evasion" / "ground_truth")]
+DEC = os.environ.get("DECOMPILER", "angr")   # DECOMPILER=ghidra: same evaluation on the Ghidra output
+SETS = [(ROOT / "data" / "decompiled" / f"{DEC}-O0", ROOT / "synthetic_dataset" / "ground_truth"),
+        (ROOT / "redteam" / "evasion" / "decompiled" / f"{DEC}-O0", ROOT / "redteam" / "evasion" / "ground_truth")]
 CONFIGS = ["engine", "commentator", "llm_alone", "llm_tools", "llm_tools_checked", "full_system",
            "full_system_with_possible"]
 

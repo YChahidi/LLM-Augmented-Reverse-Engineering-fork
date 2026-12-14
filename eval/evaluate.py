@@ -15,6 +15,7 @@ see eval/eval_llm.py, run on a machine with the model.
 """
 
 import json
+import os
 import statistics
 import sys
 import time
@@ -31,7 +32,9 @@ from preprocessing.cleaner import strip_comments                                
 from pipeline.analyze import analyze                                                 # noqa: E402
 
 TYPES = ("ips", "domains", "registry_keys")
-OUT = ROOT / "eval" / "results"
+# DECOMPILER=ghidra python eval/evaluate.py  -> same evaluation on the Ghidra output, in eval/results/ghidra/
+DEC = os.environ.get("DECOMPILER", "angr")
+OUT = ROOT / "eval" / "results" / ("" if DEC == "angr" else DEC)
 
 
 def score(files, gt_dir, fn, clean=False):
@@ -73,10 +76,10 @@ def section_a():
     rt_gt = ROOT / "redteam" / "evasion" / "ground_truth"
     sets = {
         "synthetic / source C (comments removed)": (sorted((ROOT / "synthetic_dataset" / "samples").glob("*.c")), syn_gt, True),
-        "synthetic / decompiled -O0": (sorted((ROOT / "data" / "decompiled" / "angr-O0").glob("*.c")), syn_gt, False),
-        "synthetic / decompiled -O2": (sorted((ROOT / "data" / "decompiled" / "angr-O2").glob("*.c")), syn_gt, False),
-        "red team / decompiled -O0": (sorted((ROOT / "redteam" / "evasion" / "decompiled" / "angr-O0").glob("*.c")), rt_gt, False),
-        "red team / decompiled -O2": (sorted((ROOT / "redteam" / "evasion" / "decompiled" / "angr-O2").glob("*.c")), rt_gt, False),
+        "synthetic / decompiled -O0": (sorted((ROOT / "data" / "decompiled" / f"{DEC}-O0").glob("*.c")), syn_gt, False),
+        "synthetic / decompiled -O2": (sorted((ROOT / "data" / "decompiled" / f"{DEC}-O2").glob("*.c")), syn_gt, False),
+        "red team / decompiled -O0": (sorted((ROOT / "redteam" / "evasion" / "decompiled" / f"{DEC}-O0").glob("*.c")), rt_gt, False),
+        "red team / decompiled -O2": (sorted((ROOT / "redteam" / "evasion" / "decompiled" / f"{DEC}-O2").glob("*.c")), rt_gt, False),
     }
     res = {}
     for name, (files, gt, clean) in sets.items():
@@ -145,7 +148,7 @@ def section_c():
 
 
 def section_d():
-    files = sorted((ROOT / "data" / "decompiled" / "angr-O0").glob("*.c")) + \
+    files = sorted((ROOT / "data" / "decompiled" / f"{DEC}-O0").glob("*.c")) + \
         sorted((ROOT / "redteam" / "benign" / "decompiled").glob("*.c"))
     rows = []
     for f in files:
@@ -231,6 +234,9 @@ def figures(r):
 
 
 def main():
+    for d in (ROOT / "data" / "decompiled" / f"{DEC}-O0", ROOT / "redteam" / "evasion" / "decompiled" / f"{DEC}-O0"):
+        if not any(d.glob("*.c")):
+            sys.exit(f"{d.relative_to(ROOT)} is empty: build it first with pipeline/build_dataset.py --backend {DEC}")
     OUT.mkdir(parents=True, exist_ok=True)
     r = {"A": section_a(), "B": section_b(), "C": section_c(), "D": section_d()}
     (OUT / "results.json").write_text(json.dumps(r, indent=2, ensure_ascii=False))

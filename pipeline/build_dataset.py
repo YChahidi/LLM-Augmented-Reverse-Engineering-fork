@@ -47,8 +47,11 @@ def compile_sample(src: Path, out_dir: Path, opt: str) -> Path:
 def decompile(binary: Path, out_c: Path, backend: str):
     if backend == "ghidra":
         headless = find_ghidra()
+        # recent Ghidra versions run Python scripts through PyGhidra: GHIDRA_PYGHIDRA=1 uses its launcher
+        launcher = ([str(headless.parent / "pyghidraRun"), "--headless"] if os.environ.get("GHIDRA_PYGHIDRA") == "1"
+                    else [str(headless)])
         with tempfile.TemporaryDirectory() as proj:
-            subprocess.run([str(headless), proj, "tmp", "-import", str(binary),
+            subprocess.run(launcher + [proj, "tmp", "-import", str(binary),
                             "-scriptPath", str(ROOT / "pipeline" / "ghidra"),
                             "-postScript", "ExportForLLM.py", str(out_c.resolve()),
                             "-deleteProject"], check=True, stdout=subprocess.DEVNULL)
