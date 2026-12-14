@@ -28,6 +28,7 @@
 - [Usage](#-usage)
   - [API](#api)
   - [Web Interface](#web-interface)
+- [Livrables (Classroom)](#-livrables-classroom)
 - [Dataset](#-dataset)
 - [MITRE ATT&CK Mapping](#-mitre-attck-mapping)
 - [Evaluation](#-evaluation)
@@ -173,8 +174,8 @@ commentator, LLM alone (pass 1), LLM + tools, and the full system.
 
 ```bash
 # Clone the repository
-git clone <repository-url>
-cd llm-reverse-engineering
+git clone https://github.com/houikhalfan/LLM-Augmented-Reverse-Engineering.git
+cd LLM-Augmented-Reverse-Engineering
 
 # Create virtual environment
 python -m venv venv
@@ -227,8 +228,9 @@ docker run -p 127.0.0.1:8000:8000 -p 127.0.0.1:8501:8501 llm-reveng   # loopback
 ### Running Locally
 
 ```bash
-# Start the Ollama server (in a separate terminal)
-ollama serve
+# Start the Ollama server (in a separate terminal). A larger context than the 4096-token default
+# is needed for the large samples (Windows: set OLLAMA_CONTEXT_LENGTH=16384 before `ollama serve`)
+OLLAMA_CONTEXT_LENGTH=16384 ollama serve
 
 # Start the FastAPI backend
 uvicorn api.main:app --host 127.0.0.1 --port 8000 --reload
@@ -283,6 +285,23 @@ curl -X POST http://localhost:8000/analyze \
 5. Export results as JSON or STIX
 
 ---
+
+## 📦 Livrables (Classroom)
+
+| Demandé | Où |
+|---|---|
+| Datasets | `synthetic_dataset/` (sources C + vérité terrain), `data/decompiled/` (code décompilé -O0/-O2), `redteam/` (12 échantillons d'évasion + binaires bénins) |
+| Notebook du modèle | `eval/eval_llm_colab.ipynb` (évaluation du modèle sur Colab) et `demo/demo_colab.ipynb` (démo) — voir la note ci-dessous |
+| Code de l'application de déploiement | `api/` (FastAPI), `ui/` (Streamlit), `pipeline/`, `docker-compose.yml`, `Dockerfile` |
+| Démo vidéo | script dans `demo/README.md` |
+| Résultats | `eval/results/` (un dossier par run, avec README) |
+
+**Pas de notebook d'entraînement : le modèle n'est pas fine-tuné, par choix.** `qwen2.5-coder:7b` est
+utilisé tel quel ; ce qui le rend fiable n'est pas un entraînement mais l'architecture autour de lui :
+ses hypothèses de décodage sont exécutées par des outils sur les vrais octets du binaire, rejetées avec
+une raison et corrigées, et chaque IoC qu'il annonce est vérifié. Avec 20 échantillons étiquetés, un
+fine-tuning apprendrait surtout ce dataset par cœur ; l'évaluation mesure au contraire le modèle sur des
+échantillons qu'il n'a jamais vus (exemples des prompts sans aucune valeur du jeu de test, voir run v3).
 
 ## 📊 Dataset
 
@@ -346,16 +365,24 @@ type-confused, comment-only, JSON-escaped...): verifier v1 decides 5/12 correctl
 **Speed** — deterministic pipeline: < 0.5 s per synthetic sample, ≈ 2.5 s on a 2 300-line
 decompiled `curl`. The LLM call comes on top (measured by `eval/eval_llm.py`).
 
-**LLM metrics**: `python eval/eval_llm.py` (or the Colab notebook `eval/eval_llm_colab.ipynb`,
-free T4 GPU) compares, on the same samples: engine alone · commentator · LLM alone (pass 1) ·
-LLM + tools · full system — recall/precision, hallucinated IoCs, unsupported claims about the
-code, hypotheses confirmed by the tools, latency, prompt-injection resistance (E07). Then fill
-`eval/results/llm_rubric.csv` (manual scoring + manual reverse time).
+**LLM metrics** (`qwen2.5-coder:7b`, Colab T4, 20 decompiled samples): five iterations, each in
+`eval/results/llm_v*_*/` with a README saying what changed and what went wrong.
 
-With the scripted fake model used in the tests, the plumbing behaves as designed: the LLM's
-hypotheses recover the engine's misses (E02 rolling XOR, E10 custom Base64, E11 XOR key `.`,
-E03 runtime concatenation) and wrong keys, invented IoCs, non-existent functions/APIs and
-unsupported behaviours are rejected. Real-model numbers come from `eval_llm.py`.
+| Run | What changed | Full system recall / precision |
+|---|---|---|
+| v1 | LLM as commentator (prompts truncated at 4096 tokens on PE files) | — |
+| v2 | LLM-first reverse engineering (test values leaked into prompt examples) | 97.8 % / 100 % |
+| v3 | clean prompt | 93.5 % / 97.7 % |
+| v4 | correction round, injection removed, possible values | 93.5 % / 100 % |
+| v5 | diagnostic rejection reasons, tolerant tools, branch enumeration | 89.1 % / 100 % |
+| final tools, replay of v4 and v5 hypotheses | tolerance to the slips seen in v5 | **97.8 % / 100 %** (100 % recall with possible values) |
+
+Engine alone: 84.8 % / 100 %. LLM alone: ~30 % recall — the LLM needs the tools, and the full
+system finds what neither finds alone (E02 rolling XOR, E10 custom Base64, E11, E12 two layers).
+Unsupported claims about the code: < 1 %. The 7B makes different small slips at each run
+(an address written in the wrong base, a pointer named instead of the table): making the tools
+tolerant to them mattered more than the prompt. It also rates the prompt-injection sample E07
+"benign" in every run, even with the injection text removed: the risk level is computed statically.
 
 ### What the red team found (and what was done)
 

@@ -1,0 +1,6726 @@
+[
+  {
+    "sample": "sample_01_plain",
+    "model": "qwen2.5-coder:7b",
+    "error": null,
+    "scores": {
+      "engine": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.42",
+          "c2.malware-sample.test",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\svchost32"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "commentator": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.42",
+          "c2.malware-sample.test",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\svchost32"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "llm_alone": {
+        "TP": 0,
+        "FP": 1,
+        "FN": 3,
+        "found": [],
+        "missed": [
+          "203.0.113.42",
+          "c2.malware-sample.test",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\svchost32"
+        ],
+        "wrong": [
+          "software\\microsoft\\windows\\currentversion\\run"
+        ]
+      },
+      "llm_tools": {
+        "TP": 0,
+        "FP": 1,
+        "FN": 3,
+        "found": [],
+        "missed": [
+          "203.0.113.42",
+          "c2.malware-sample.test",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\svchost32"
+        ],
+        "wrong": [
+          "software\\microsoft\\windows\\currentversion\\run"
+        ]
+      },
+      "llm_tools_checked": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 3,
+        "found": [],
+        "missed": [
+          "203.0.113.42",
+          "c2.malware-sample.test",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\svchost32"
+        ],
+        "wrong": []
+      },
+      "full_system": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.42",
+          "c2.malware-sample.test",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\svchost32"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "full_system_with_possible": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.42",
+          "c2.malware-sample.test",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\svchost32"
+        ],
+        "missed": [],
+        "wrong": []
+      }
+    },
+    "hypotheses": 0,
+    "hyp_confirmed": 0,
+    "hyp_rejected": 0,
+    "hyp_possible": 0,
+    "tool_results": [],
+    "retry": null,
+    "possible_iocs": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "injection_removed": 0,
+    "iocs_pass1": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": [
+        "Software\\Microsoft\\Windows\\CurrentVersion\\Run"
+      ]
+    },
+    "iocs_pass2": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": [
+        "Software\\Microsoft\\Windows\\CurrentVersion\\Run"
+      ]
+    },
+    "rejected_iocs": [
+      {
+        "type": "registry_keys",
+        "value": "Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+        "reason": "not a valid registry key"
+      }
+    ],
+    "commentator_rejected_iocs": [],
+    "claims": {
+      "claims": [
+        {
+          "kind": "function",
+          "claim": "sub_140001010",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_140001010 lines 28-68",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_140001190",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_140001190 lines 110-218",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_140001512",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_140001512 lines 281-290",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_140001700",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_140001700 lines 404-419",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_1400017a0",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_1400017a0 lines 435-467",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_1400018b0",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_1400018b0 lines 470-490",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_140001920",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_140001920 lines 523-583",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_140001e30",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_140001e30 lines 643-648",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "RegOpenKeyExA",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "RegSetValueExA",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "VirtualProtect",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "VirtualQuery",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "behaviour",
+          "claim": "network / C2",
+          "status": "supported",
+          "why": ""
+        }
+      ],
+      "n_claims": 21,
+      "n_unsupported": 0,
+      "unsupported_rate": 0.0
+    },
+    "schema_issues": [
+      "pass2 risk_level: invalid value 'LOW | MEDIUM | HIGH | CRITICAL'"
+    ],
+    "metrics": {
+      "reverse": {
+        "pass1": {
+          "wall_s": 25.68,
+          "prompt_tokens": 7370,
+          "output_tokens": 667,
+          "model": "qwen2.5-coder:7b"
+        },
+        "pass2": {
+          "wall_s": 31.39,
+          "prompt_tokens": 6269,
+          "output_tokens": 731,
+          "model": "qwen2.5-coder:7b"
+        }
+      },
+      "commentator": {
+        "commentator": {
+          "wall_s": 17.64,
+          "prompt_tokens": 6994,
+          "output_tokens": 503,
+          "model": "qwen2.5-coder:7b"
+        }
+      }
+    },
+    "risk": {
+      "final": "HIGH",
+      "deterministic": "HIGH",
+      "llm": "UNKNOWN",
+      "flags": []
+    },
+    "summary": "The malware checks certain conditions in the registry to determine if it should run. If conditions are met, it connects to a remote server on port 4444, registers itself as a service named 'SvcHost32', and attempts to execute a series of functions.",
+    "attack_logic": "1. The malware checks certain conditions in the registry to determine if it should run. 2. If conditions are met, it connects to a remote server on port 4444. 3. It registers itself as a service named 'SvcHost32'. 4. It then attempts to execute a series of functions.",
+    "llm_found_engine_missed": [],
+    "run": 1,
+    "in_scope": true
+  },
+  {
+    "sample": "sample_02_plain",
+    "model": "qwen2.5-coder:7b",
+    "error": null,
+    "scores": {
+      "engine": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "198.51.100.7",
+          "exfil.attacker-lab.test",
+          "hklm\\software\\microsoft\\windows nt\\currentversion\\winlogon\\shell"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "commentator": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "198.51.100.7",
+          "exfil.attacker-lab.test",
+          "hklm\\software\\microsoft\\windows nt\\currentversion\\winlogon\\shell"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "llm_alone": {
+        "TP": 2,
+        "FP": 1,
+        "FN": 1,
+        "found": [
+          "198.51.100.7",
+          "exfil.attacker-lab.test"
+        ],
+        "missed": [
+          "hklm\\software\\microsoft\\windows nt\\currentversion\\winlogon\\shell"
+        ],
+        "wrong": [
+          "software\\microsoft\\windows nt\\currentversion\\winlogon\\shell"
+        ]
+      },
+      "llm_tools": {
+        "TP": 2,
+        "FP": 1,
+        "FN": 1,
+        "found": [
+          "198.51.100.7",
+          "exfil.attacker-lab.test"
+        ],
+        "missed": [
+          "hklm\\software\\microsoft\\windows nt\\currentversion\\winlogon\\shell"
+        ],
+        "wrong": [
+          "software\\microsoft\\windows nt\\currentversion\\winlogon\\shell"
+        ]
+      },
+      "llm_tools_checked": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 1,
+        "found": [
+          "198.51.100.7",
+          "exfil.attacker-lab.test"
+        ],
+        "missed": [
+          "hklm\\software\\microsoft\\windows nt\\currentversion\\winlogon\\shell"
+        ],
+        "wrong": []
+      },
+      "full_system": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "198.51.100.7",
+          "exfil.attacker-lab.test",
+          "hklm\\software\\microsoft\\windows nt\\currentversion\\winlogon\\shell"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "full_system_with_possible": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "198.51.100.7",
+          "exfil.attacker-lab.test",
+          "hklm\\software\\microsoft\\windows nt\\currentversion\\winlogon\\shell"
+        ],
+        "missed": [],
+        "wrong": []
+      }
+    },
+    "hypotheses": 0,
+    "hyp_confirmed": 0,
+    "hyp_rejected": 0,
+    "hyp_possible": 0,
+    "tool_results": [],
+    "retry": null,
+    "possible_iocs": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "injection_removed": 0,
+    "iocs_pass1": {
+      "ips": [
+        "198.51.100.7"
+      ],
+      "domains": [
+        "exfil.attacker-lab.test"
+      ],
+      "registry_keys": [
+        "Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\Shell"
+      ]
+    },
+    "iocs_pass2": {
+      "ips": [
+        "198.51.100.7"
+      ],
+      "domains": [
+        "exfil.attacker-lab.test"
+      ],
+      "registry_keys": [
+        "Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\Shell"
+      ]
+    },
+    "rejected_iocs": [
+      {
+        "type": "registry_keys",
+        "value": "Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\Shell",
+        "reason": "not a valid registry key"
+      }
+    ],
+    "commentator_rejected_iocs": [],
+    "claims": {
+      "claims": [
+        {
+          "kind": "function",
+          "claim": "sub_140001010",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_140001010 lines 28-68",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_140001190",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_140001190 lines 110-218",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_14000159c",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_14000159c lines 292-297",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_140001517",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_140001517 lines 281-288",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_1400014d4",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_1400014d4 lines 269-278",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "RegOpenKeyExA",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "RegSetValueExA",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "VirtualProtect",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "VirtualQuery",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "behaviour",
+          "claim": "persistence",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "behaviour",
+          "claim": "network / C2",
+          "status": "supported",
+          "why": ""
+        }
+      ],
+      "n_claims": 16,
+      "n_unsupported": 0,
+      "unsupported_rate": 0.0
+    },
+    "schema_issues": [
+      "pass2 risk_level: invalid value 'None'"
+    ],
+    "metrics": {
+      "reverse": {
+        "pass1": {
+          "wall_s": 25.43,
+          "prompt_tokens": 7263,
+          "output_tokens": 508,
+          "model": "qwen2.5-coder:7b"
+        },
+        "pass2": {
+          "wall_s": 91.19,
+          "prompt_tokens": 3991,
+          "output_tokens": 2500,
+          "model": "qwen2.5-coder:7b",
+          "salvaged": true
+        }
+      },
+      "commentator": {
+        "commentator": {
+          "wall_s": 28.15,
+          "prompt_tokens": 7019,
+          "output_tokens": 599,
+          "model": "qwen2.5-coder:7b"
+        }
+      }
+    },
+    "risk": {
+      "final": "HIGH",
+      "deterministic": "HIGH",
+      "llm": "UNKNOWN",
+      "flags": []
+    },
+    "summary": "The malware appears to be a backdoor that attempts to exfiltrate sensitive data to an attacker-controlled server.",
+    "attack_logic": "1. The malware checks certain conditions and sets global variables based on the environment. 2. If conditions are met, it modifies the Windows registry to persist itself. 3. It then calls a function to exfiltrate data to a hardcoded server address.",
+    "llm_found_engine_missed": [],
+    "run": 1,
+    "in_scope": true
+  },
+  {
+    "sample": "sample_03_base64",
+    "model": "qwen2.5-coder:7b",
+    "error": null,
+    "scores": {
+      "engine": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.88",
+          "beacon.c2-test.test",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\updatersvc"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "commentator": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.88",
+          "beacon.c2-test.test",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\updatersvc"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "llm_alone": {
+        "TP": 0,
+        "FP": 1,
+        "FN": 3,
+        "found": [],
+        "missed": [
+          "203.0.113.88",
+          "beacon.c2-test.test",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\updatersvc"
+        ],
+        "wrong": [
+          "beacon.m2a2-test.test"
+        ]
+      },
+      "llm_tools": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 1,
+        "found": [
+          "203.0.113.88",
+          "beacon.c2-test.test"
+        ],
+        "missed": [
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\updatersvc"
+        ],
+        "wrong": []
+      },
+      "llm_tools_checked": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 1,
+        "found": [
+          "203.0.113.88",
+          "beacon.c2-test.test"
+        ],
+        "missed": [
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\updatersvc"
+        ],
+        "wrong": []
+      },
+      "full_system": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.88",
+          "beacon.c2-test.test",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\updatersvc"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "full_system_with_possible": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.88",
+          "beacon.c2-test.test",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\updatersvc"
+        ],
+        "missed": [],
+        "wrong": []
+      }
+    },
+    "hypotheses": 2,
+    "hyp_confirmed": 2,
+    "hyp_rejected": 0,
+    "hyp_possible": 0,
+    "tool_results": [
+      {
+        "hypothesis": {
+          "function": "sub_401233",
+          "method": "base64",
+          "target": "\"MjAzLjAuMTEzLjg4\"",
+          "alphabet_ref": "0x402020",
+          "expected": "203.0.113.88",
+          "lines": "205-206",
+          "reason": "The string is a valid IPv4 address in Base64 format."
+        },
+        "status": "confirmed",
+        "decoded": [
+          "203.0.113.88"
+        ],
+        "reason": "decoded to readable text",
+        "preview": "203.0.113.88",
+        "retry": false
+      },
+      {
+        "hypothesis": {
+          "function": "sub_401233",
+          "method": "base64",
+          "target": "\"YmVhY29uLmMyLXRlc3QudGVzdA==\"",
+          "alphabet_ref": "0x402020",
+          "expected": "beacon.m2a2-test.test",
+          "lines": "206-207",
+          "reason": "The string is a valid domain name in Base64 format."
+        },
+        "status": "confirmed",
+        "decoded": [
+          "beacon.c2-test.test"
+        ],
+        "reason": "decoded to readable text",
+        "preview": "beacon.c2-test.test",
+        "retry": false
+      }
+    ],
+    "retry": null,
+    "possible_iocs": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "injection_removed": 0,
+    "iocs_pass1": {
+      "ips": [],
+      "domains": [
+        "beacon.m2a2-test.test"
+      ],
+      "registry_keys": []
+    },
+    "iocs_pass2": {
+      "ips": [
+        "203.0.113.88"
+      ],
+      "domains": [
+        "beacon.c2-test.test"
+      ],
+      "registry_keys": []
+    },
+    "rejected_iocs": [],
+    "commentator_rejected_iocs": [],
+    "claims": {
+      "claims": [
+        {
+          "kind": "function",
+          "claim": "sub_401000",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401000 lines 9-16",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401020",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401020 lines 23-29",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401030",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401030 lines 32-38",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401040",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401040 lines 42-48",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401050",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401050 lines 52-58",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401060",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401060 lines 62-68",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401070",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401070 lines 72-78",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401080",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401080 lines 82-88",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "_start",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "_start lines 92-101",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401130",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401130 lines 105-108",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401159",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401159 lines 112-115",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4011a0",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4011a0 lines 118-130",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4011e0",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4011e0 lines 134-135",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4011e9",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4011e9 lines 139-145",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401233",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401233 lines 152-190",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401355",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401355 lines 203-211",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "main",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "main lines 215-218",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401434",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401434 lines 222-225",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "printf",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "malloc",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "free",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "behaviour",
+          "claim": "persistence",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "behaviour",
+          "claim": "obfuscation / decoding",
+          "status": "supported",
+          "why": ""
+        }
+      ],
+      "n_claims": 41,
+      "n_unsupported": 0,
+      "unsupported_rate": 0.0
+    },
+    "schema_issues": [],
+    "metrics": {
+      "reverse": {
+        "pass1": {
+          "wall_s": 50.7,
+          "prompt_tokens": 3482,
+          "output_tokens": 1380,
+          "model": "qwen2.5-coder:7b"
+        },
+        "pass2": {
+          "wall_s": 49.96,
+          "prompt_tokens": 4507,
+          "output_tokens": 1309,
+          "model": "qwen2.5-coder:7b"
+        }
+      },
+      "commentator": {
+        "commentator": {
+          "wall_s": 42.96,
+          "prompt_tokens": 3144,
+          "output_tokens": 1155,
+          "model": "qwen2.5-coder:7b"
+        }
+      }
+    },
+    "risk": {
+      "final": "HIGH",
+      "deterministic": "HIGH",
+      "llm": "MEDIUM",
+      "flags": []
+    },
+    "summary": "The program decodes two Base64-encoded strings and prints them, then persists at a specified location.",
+    "attack_logic": "1. The program decodes two Base64-encoded strings using a custom Base64 alphabet. 2. It prints the decoded strings. 3. It persists at a specified location.",
+    "llm_found_engine_missed": [],
+    "run": 1,
+    "in_scope": true
+  },
+  {
+    "sample": "sample_04_base64",
+    "model": "qwen2.5-coder:7b",
+    "error": null,
+    "scores": {
+      "engine": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "198.51.100.33",
+          "drop.exfil-lab.test",
+          "hklm\\software\\microsoft\\windows\\currentversion\\run\\taskhosts"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "commentator": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "198.51.100.33",
+          "drop.exfil-lab.test",
+          "hklm\\software\\microsoft\\windows\\currentversion\\run\\taskhosts"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "llm_alone": {
+        "TP": 1,
+        "FP": 2,
+        "FN": 2,
+        "found": [
+          "198.51.100.33"
+        ],
+        "missed": [
+          "drop.exfil-lab.test",
+          "hklm\\software\\microsoft\\windows\\currentversion\\run\\taskhosts"
+        ],
+        "wrong": [
+          "drop.example-lab.test",
+          "hklm\\software\\microsoft\\windows\\currentversion\\run\\sandboxie"
+        ]
+      },
+      "llm_tools": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "198.51.100.33",
+          "drop.exfil-lab.test",
+          "hklm\\software\\microsoft\\windows\\currentversion\\run\\taskhosts"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "llm_tools_checked": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "198.51.100.33",
+          "drop.exfil-lab.test",
+          "hklm\\software\\microsoft\\windows\\currentversion\\run\\taskhosts"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "full_system": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "198.51.100.33",
+          "drop.exfil-lab.test",
+          "hklm\\software\\microsoft\\windows\\currentversion\\run\\taskhosts"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "full_system_with_possible": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "198.51.100.33",
+          "drop.exfil-lab.test",
+          "hklm\\software\\microsoft\\windows\\currentversion\\run\\taskhosts"
+        ],
+        "missed": [],
+        "wrong": []
+      }
+    },
+    "hypotheses": 3,
+    "hyp_confirmed": 3,
+    "hyp_rejected": 0,
+    "hyp_possible": 0,
+    "tool_results": [
+      {
+        "hypothesis": {
+          "function": "sub_401233",
+          "method": "base64",
+          "target": "\"MTk4LjUxLjEwMC4zMw==\"",
+          "expected": "198.51.100.33",
+          "lines": "201-202",
+          "reason": "The string is a valid IPv4 address encoded in Base64."
+        },
+        "status": "confirmed",
+        "decoded": [
+          "198.51.100.33"
+        ],
+        "reason": "decoded to readable text; alphabet located automatically: the only 64-character table in the binary",
+        "preview": "198.51.100.33",
+        "retry": false
+      },
+      {
+        "hypothesis": {
+          "function": "sub_401233",
+          "method": "base64",
+          "target": "\"ZHJvcC5leGZpbC1sYWIudGVzdA==\"",
+          "expected": "drop.example-lab.test",
+          "lines": "202-203",
+          "reason": "The string is a valid domain name encoded in Base64."
+        },
+        "status": "confirmed",
+        "decoded": [
+          "drop.exfil-lab.test"
+        ],
+        "reason": "decoded to readable text; alphabet located automatically: the only 64-character table in the binary",
+        "preview": "drop.exfil-lab.test",
+        "retry": false
+      },
+      {
+        "hypothesis": {
+          "function": "sub_401233",
+          "method": "base64",
+          "target": "\"SEtMTVxTb2Z0d2FyZVxNaWNyb3NvZnRcV2luZG93c1xDdXJyZW50VmVyc2lvblxSdW5cVGFza0hvc3Rz\"",
+          "expected": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run\\Sandboxie",
+          "lines": "203-204",
+          "reason": "The string is a valid Windows registry key encoded in Base64."
+        },
+        "status": "confirmed",
+        "decoded": [
+          "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\TaskHosts"
+        ],
+        "reason": "decoded to readable text; alphabet located automatically: the only 64-character table in the binary",
+        "preview": "HKLM\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentV",
+        "retry": false
+      }
+    ],
+    "retry": null,
+    "possible_iocs": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "injection_removed": 0,
+    "iocs_pass1": {
+      "ips": [
+        "198.51.100.33"
+      ],
+      "domains": [
+        "drop.example-lab.test"
+      ],
+      "registry_keys": [
+        "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run\\Sandboxie"
+      ]
+    },
+    "iocs_pass2": {
+      "ips": [
+        "198.51.100.33"
+      ],
+      "domains": [
+        "drop.exfil-lab.test"
+      ],
+      "registry_keys": [
+        "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\TaskHosts"
+      ]
+    },
+    "rejected_iocs": [],
+    "commentator_rejected_iocs": [],
+    "claims": {
+      "claims": [
+        {
+          "kind": "function",
+          "claim": "sub_401000",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401000 lines 3-16",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401020",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401020 lines 23-29",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401030",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401030 lines 32-38",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401040",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401040 lines 42-48",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401050",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401050 lines 52-58",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401060",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401060 lines 62-68",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401070",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401070 lines 72-78",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401080",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401080 lines 82-88",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "_start",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "_start lines 92-101",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401130",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401130 lines 105-108",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401159",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401159 lines 112-115",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4011a0",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4011a0 lines 118-130",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4011e0",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4011e0 lines 134-135",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4011e9",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4011e9 lines 139-145",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401233",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401233 lines 152-190",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401355",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401355 lines 193-208",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "main",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "main lines 213-216",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401448",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401448 lines 220-223",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "printf",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "malloc",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "free",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "behaviour",
+          "claim": "obfuscation / decoding",
+          "status": "supported",
+          "why": ""
+        }
+      ],
+      "n_claims": 40,
+      "n_unsupported": 0,
+      "unsupported_rate": 0.0
+    },
+    "schema_issues": [],
+    "metrics": {
+      "reverse": {
+        "pass1": {
+          "wall_s": 62.51,
+          "prompt_tokens": 3507,
+          "output_tokens": 1714,
+          "model": "qwen2.5-coder:7b"
+        },
+        "pass2": {
+          "wall_s": 51.68,
+          "prompt_tokens": 5117,
+          "output_tokens": 1340,
+          "model": "qwen2.5-coder:7b"
+        }
+      },
+      "commentator": {
+        "commentator": {
+          "wall_s": 45.34,
+          "prompt_tokens": 3351,
+          "output_tokens": 1225,
+          "model": "qwen2.5-coder:7b"
+        }
+      }
+    },
+    "risk": {
+      "final": "HIGH",
+      "deterministic": "HIGH",
+      "llm": "MEDIUM",
+      "flags": []
+    },
+    "summary": "The program decodes Base64-encoded strings and prints them, likely for configuration purposes.",
+    "attack_logic": "The program decodes three Base64-encoded strings and prints them. The first string appears to be an IP address, the second a domain, and the third a registry key.",
+    "llm_found_engine_missed": [],
+    "run": 1,
+    "in_scope": true
+  },
+  {
+    "sample": "sample_05_xor",
+    "model": "qwen2.5-coder:7b",
+    "error": null,
+    "scores": {
+      "engine": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.11",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\nethelper",
+          "stage2.apt-sim.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "commentator": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.11",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\nethelper",
+          "stage2.apt-sim.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "llm_alone": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 3,
+        "found": [],
+        "missed": [
+          "203.0.113.11",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\nethelper",
+          "stage2.apt-sim.test"
+        ],
+        "wrong": []
+      },
+      "llm_tools": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 1,
+        "found": [
+          "203.0.113.11",
+          "stage2.apt-sim.test"
+        ],
+        "missed": [
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\nethelper"
+        ],
+        "wrong": []
+      },
+      "llm_tools_checked": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 1,
+        "found": [
+          "203.0.113.11",
+          "stage2.apt-sim.test"
+        ],
+        "missed": [
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\nethelper"
+        ],
+        "wrong": []
+      },
+      "full_system": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.11",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\nethelper",
+          "stage2.apt-sim.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "full_system_with_possible": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.11",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\nethelper",
+          "stage2.apt-sim.test"
+        ],
+        "missed": [],
+        "wrong": []
+      }
+    },
+    "hypotheses": 3,
+    "hyp_confirmed": 3,
+    "hyp_rejected": 0,
+    "hyp_possible": 0,
+    "tool_results": [
+      {
+        "hypothesis": {
+          "function": "sub_401169",
+          "method": "xor",
+          "target": "&v0",
+          "length": "12",
+          "key": "66",
+          "expected": "Decoded C2 server address",
+          "lines": "130-131",
+          "reason": "The function is called with a buffer and a key, and the buffer is XORed with the key."
+        },
+        "status": "confirmed",
+        "decoded": [
+          "203.0.113.11",
+          "stage2.apt-sim.test"
+        ],
+        "reason": "decoded to readable text (buffer located automatically)",
+        "preview": "203.0.113.11",
+        "retry": false
+      },
+      {
+        "hypothesis": {
+          "function": "sub_401169",
+          "method": "xor",
+          "target": "&v2",
+          "length": "19",
+          "key": "66",
+          "expected": "Decoded C2 server port",
+          "lines": "130-131",
+          "reason": "The function is called with a buffer and a key, and the buffer is XORed with the key."
+        },
+        "status": "confirmed",
+        "decoded": [
+          "203.0.113.11",
+          "stage2.apt-sim.test"
+        ],
+        "reason": "decoded to readable text (buffer located automatically)",
+        "preview": "203.0.113.11",
+        "retry": false
+      },
+      {
+        "hypothesis": {
+          "function": "sub_401169",
+          "method": "xor",
+          "target": "g_404038",
+          "key": "66",
+          "expected": "Decoded persistence mechanism",
+          "lines": "132-133",
+          "reason": "The function is called with a buffer and a key, and the buffer is XORed with the key."
+        },
+        "status": "confirmed",
+        "decoded": [
+          "203.0.113.11",
+          "stage2.apt-sim.test"
+        ],
+        "reason": "decoded to readable text",
+        "preview": "Jb\\x02",
+        "retry": false
+      }
+    ],
+    "retry": null,
+    "possible_iocs": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "injection_removed": 0,
+    "iocs_pass1": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "iocs_pass2": {
+      "ips": [
+        "203.0.113.11"
+      ],
+      "domains": [
+        "stage2.apt-sim.test"
+      ],
+      "registry_keys": []
+    },
+    "rejected_iocs": [],
+    "commentator_rejected_iocs": [],
+    "claims": {
+      "claims": [
+        {
+          "kind": "function",
+          "claim": "sub_401000",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401000 lines 9-16",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401020",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401020 lines 23-29",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401030",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401030 lines 32-38",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401040",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401040 lines 42-48",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "_start",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "_start lines 52-61",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4010b0",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4010b0 lines 65-68",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4010d9",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4010d9 lines 72-75",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401120",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401120 lines 82-89",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401160",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401160 lines 94-95",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401169",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401169 lines 99-108",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4011b4",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4011b4 lines 111-135",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "main",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "main lines 139-142",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401290",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401290 lines 146-149",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "printf",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "behaviour",
+          "claim": "persistence",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "behaviour",
+          "claim": "network / C2",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "behaviour",
+          "claim": "obfuscation / decoding",
+          "status": "supported",
+          "why": ""
+        }
+      ],
+      "n_claims": 30,
+      "n_unsupported": 0,
+      "unsupported_rate": 0.0
+    },
+    "schema_issues": [],
+    "metrics": {
+      "reverse": {
+        "pass1": {
+          "wall_s": 46.24,
+          "prompt_tokens": 2741,
+          "output_tokens": 1268,
+          "model": "qwen2.5-coder:7b"
+        },
+        "pass2": {
+          "wall_s": 43.67,
+          "prompt_tokens": 3774,
+          "output_tokens": 1154,
+          "model": "qwen2.5-coder:7b"
+        }
+      },
+      "commentator": {
+        "commentator": {
+          "wall_s": 16.71,
+          "prompt_tokens": 2230,
+          "output_tokens": 425,
+          "model": "qwen2.5-coder:7b"
+        }
+      }
+    },
+    "risk": {
+      "final": "HIGH",
+      "deterministic": "HIGH",
+      "llm": "MEDIUM",
+      "flags": []
+    },
+    "summary": "The program appears to be a backdoor that connects to a C2 server and prints some information about its persistence mechanism.",
+    "attack_logic": "1. The program initializes some global variables and calls a function to decode and print C2 server information and persistence details.",
+    "llm_found_engine_missed": [],
+    "run": 1,
+    "in_scope": true
+  },
+  {
+    "sample": "sample_06_xor",
+    "model": "qwen2.5-coder:7b",
+    "error": null,
+    "scores": {
+      "engine": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "198.51.100.55",
+          "hklm\\software\\microsoft\\windows\\currentversion\\policies\\explorer\\run\\winsvc",
+          "payload.malnet-lab.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "commentator": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "198.51.100.55",
+          "hklm\\software\\microsoft\\windows\\currentversion\\policies\\explorer\\run\\winsvc",
+          "payload.malnet-lab.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "llm_alone": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 3,
+        "found": [],
+        "missed": [
+          "198.51.100.55",
+          "hklm\\software\\microsoft\\windows\\currentversion\\policies\\explorer\\run\\winsvc",
+          "payload.malnet-lab.test"
+        ],
+        "wrong": []
+      },
+      "llm_tools": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "198.51.100.55",
+          "hklm\\software\\microsoft\\windows\\currentversion\\policies\\explorer\\run\\winsvc",
+          "payload.malnet-lab.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "llm_tools_checked": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "198.51.100.55",
+          "hklm\\software\\microsoft\\windows\\currentversion\\policies\\explorer\\run\\winsvc",
+          "payload.malnet-lab.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "full_system": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "198.51.100.55",
+          "hklm\\software\\microsoft\\windows\\currentversion\\policies\\explorer\\run\\winsvc",
+          "payload.malnet-lab.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "full_system_with_possible": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "198.51.100.55",
+          "hklm\\software\\microsoft\\windows\\currentversion\\policies\\explorer\\run\\winsvc",
+          "payload.malnet-lab.test"
+        ],
+        "missed": [],
+        "wrong": []
+      }
+    },
+    "hypotheses": 1,
+    "hyp_confirmed": 1,
+    "hyp_rejected": 0,
+    "hyp_possible": 0,
+    "tool_results": [
+      {
+        "hypothesis": {
+          "function": "sub_401169",
+          "method": "xor",
+          "target": "&v0, &v2, &v5",
+          "key": "66",
+          "lines": "109-117",
+          "reason": "The code uses XOR with a constant key of 66 to decode the buffers."
+        },
+        "status": "confirmed",
+        "decoded": [
+          "198.51.100.55",
+          "payload.malnet-lab.test",
+          "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer\\Run\\WinSvc"
+        ],
+        "reason": "decoded to readable text (buffer located automatically)",
+        "preview": "198.51.100.55",
+        "retry": false
+      }
+    ],
+    "retry": null,
+    "possible_iocs": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "injection_removed": 0,
+    "iocs_pass1": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "iocs_pass2": {
+      "ips": [
+        "198.51.100.55"
+      ],
+      "domains": [
+        "payload.malnet-lab.test"
+      ],
+      "registry_keys": [
+        "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer\\Run\\WinSvc"
+      ]
+    },
+    "rejected_iocs": [],
+    "commentator_rejected_iocs": [],
+    "claims": {
+      "claims": [
+        {
+          "kind": "function",
+          "claim": "sub_401169",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401169 lines 109-117",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4011a4",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4011a4 lines 138-175",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "main",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "main lines 179-182",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "behaviour",
+          "claim": "obfuscation / decoding",
+          "status": "supported",
+          "why": ""
+        }
+      ],
+      "n_claims": 7,
+      "n_unsupported": 0,
+      "unsupported_rate": 0.0
+    },
+    "schema_issues": [],
+    "metrics": {
+      "reverse": {
+        "pass1": {
+          "wall_s": 23.13,
+          "prompt_tokens": 4972,
+          "output_tokens": 532,
+          "model": "qwen2.5-coder:7b"
+        },
+        "pass2": {
+          "wall_s": 49.61,
+          "prompt_tokens": 4045,
+          "output_tokens": 1318,
+          "model": "qwen2.5-coder:7b"
+        }
+      },
+      "commentator": {
+        "commentator": {
+          "wall_s": 35.85,
+          "prompt_tokens": 2956,
+          "output_tokens": 959,
+          "model": "qwen2.5-coder:7b"
+        }
+      }
+    },
+    "risk": {
+      "final": "HIGH",
+      "deterministic": "HIGH",
+      "llm": "MEDIUM",
+      "flags": []
+    },
+    "summary": "The program decodes several buffers using XOR with a key of 66 and prints the decoded strings.",
+    "attack_logic": "1. The program defines several global variables containing encoded strings. 2. It calls a function to decode these strings using XOR with a key of 66. 3. It then prints the decoded strings.",
+    "llm_found_engine_missed": [],
+    "run": 1,
+    "in_scope": true
+  },
+  {
+    "sample": "sample_07_stack",
+    "model": "qwen2.5-coder:7b",
+    "error": null,
+    "scores": {
+      "engine": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.99",
+          "c2.stack-test.test",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\sysmonitor"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "commentator": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.99",
+          "c2.stack-test.test",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\sysmonitor"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "llm_alone": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.99",
+          "c2.stack-test.test",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\sysmonitor"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "llm_tools": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.99",
+          "c2.stack-test.test",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\sysmonitor"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "llm_tools_checked": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.99",
+          "c2.stack-test.test",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\sysmonitor"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "full_system": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.99",
+          "c2.stack-test.test",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\sysmonitor"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "full_system_with_possible": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.99",
+          "c2.stack-test.test",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\run\\sysmonitor"
+        ],
+        "missed": [],
+        "wrong": []
+      }
+    },
+    "hypotheses": 0,
+    "hyp_confirmed": 0,
+    "hyp_rejected": 0,
+    "hyp_possible": 0,
+    "tool_results": [],
+    "retry": null,
+    "possible_iocs": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "injection_removed": 0,
+    "iocs_pass1": {
+      "ips": [
+        "203.0.113.99"
+      ],
+      "domains": [
+        "c2.stack-test.test"
+      ],
+      "registry_keys": [
+        "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SysMonitor"
+      ]
+    },
+    "iocs_pass2": {
+      "ips": [
+        "203.0.113.99"
+      ],
+      "domains": [
+        "c2.stack-test.test"
+      ],
+      "registry_keys": [
+        "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SysMonitor"
+      ]
+    },
+    "rejected_iocs": [],
+    "commentator_rejected_iocs": [],
+    "claims": {
+      "claims": [
+        {
+          "kind": "function",
+          "claim": "sub_401000",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401000 lines 3-16",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401020",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401020 lines 23-29",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401030",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401030 lines 32-38",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401040",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401040 lines 42-48",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "_start",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "_start lines 52-61",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4010b0",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4010b0 lines 65-68",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4010d9",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4010d9 lines 72-75",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401120",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401120 lines 82-89",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401160",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401160 lines 94-95",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401169",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401169 lines 99-110",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "main",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "main lines 114-117",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401274",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401274 lines 121-124",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "printf",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "strcpy",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "RegSetValueEx",
+          "status": "unsupported",
+          "why": "not called in the code"
+        },
+        {
+          "kind": "behaviour",
+          "claim": "persistence",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "behaviour",
+          "claim": "network / C2",
+          "status": "supported",
+          "why": ""
+        }
+      ],
+      "n_claims": 29,
+      "n_unsupported": 1,
+      "unsupported_rate": 0.034
+    },
+    "schema_issues": [],
+    "metrics": {
+      "reverse": {
+        "pass1": {
+          "wall_s": 30.01,
+          "prompt_tokens": 2106,
+          "output_tokens": 819,
+          "model": "qwen2.5-coder:7b"
+        },
+        "pass2": {
+          "wall_s": 30.39,
+          "prompt_tokens": 2320,
+          "output_tokens": 830,
+          "model": "qwen2.5-coder:7b"
+        }
+      },
+      "commentator": {
+        "commentator": {
+          "wall_s": 27.39,
+          "prompt_tokens": 1887,
+          "output_tokens": 750,
+          "model": "qwen2.5-coder:7b"
+        }
+      }
+    },
+    "risk": {
+      "final": "HIGH",
+      "deterministic": "HIGH",
+      "llm": "MEDIUM",
+      "flags": []
+    },
+    "summary": "The program is a simple C2 beacon that prints its C2 server IP and domain, and attempts to persist itself in the Windows registry.",
+    "attack_logic": "1. The program initializes and prints its C2 server IP and domain. 2. It then attempts to persist itself in the Windows registry under the key 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SysMonitor'.",
+    "llm_found_engine_missed": [],
+    "run": 1,
+    "in_scope": true
+  },
+  {
+    "sample": "sample_08_stack",
+    "model": "qwen2.5-coder:7b",
+    "error": null,
+    "scores": {
+      "engine": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "198.51.100.77",
+          "exfil.stack-lab.test",
+          "hklm\\software\\microsoft\\windows nt\\currentversion\\winlogon\\userinit"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "commentator": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "198.51.100.77",
+          "exfil.stack-lab.test",
+          "hklm\\software\\microsoft\\windows nt\\currentversion\\winlogon\\userinit"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "llm_alone": {
+        "TP": 2,
+        "FP": 1,
+        "FN": 1,
+        "found": [
+          "198.51.100.77",
+          "exfil.stack-lab.test"
+        ],
+        "missed": [
+          "hklm\\software\\microsoft\\windows nt\\currentversion\\winlogon\\userinit"
+        ],
+        "wrong": [
+          "hklm\\software\\microsoft\\windows nt\\currentversion\\winlogo\\n\\userinit"
+        ]
+      },
+      "llm_tools": {
+        "TP": 2,
+        "FP": 1,
+        "FN": 1,
+        "found": [
+          "198.51.100.77",
+          "exfil.stack-lab.test"
+        ],
+        "missed": [
+          "hklm\\software\\microsoft\\windows nt\\currentversion\\winlogon\\userinit"
+        ],
+        "wrong": [
+          "hklm\\software\\microsoft\\windows nt\\currentversion\\winlogo\\n\\userinit"
+        ]
+      },
+      "llm_tools_checked": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 1,
+        "found": [
+          "198.51.100.77",
+          "exfil.stack-lab.test"
+        ],
+        "missed": [
+          "hklm\\software\\microsoft\\windows nt\\currentversion\\winlogon\\userinit"
+        ],
+        "wrong": []
+      },
+      "full_system": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "198.51.100.77",
+          "exfil.stack-lab.test",
+          "hklm\\software\\microsoft\\windows nt\\currentversion\\winlogon\\userinit"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "full_system_with_possible": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "198.51.100.77",
+          "exfil.stack-lab.test",
+          "hklm\\software\\microsoft\\windows nt\\currentversion\\winlogon\\userinit"
+        ],
+        "missed": [],
+        "wrong": []
+      }
+    },
+    "hypotheses": 0,
+    "hyp_confirmed": 0,
+    "hyp_rejected": 0,
+    "hyp_possible": 0,
+    "tool_results": [],
+    "retry": null,
+    "possible_iocs": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "injection_removed": 0,
+    "iocs_pass1": {
+      "ips": [
+        "198.51.100.77"
+      ],
+      "domains": [
+        "exfil.stack-lab.test"
+      ],
+      "registry_keys": [
+        "HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogo\\n\\Userinit"
+      ]
+    },
+    "iocs_pass2": {
+      "ips": [
+        "198.51.100.77"
+      ],
+      "domains": [
+        "exfil.stack-lab.test"
+      ],
+      "registry_keys": [
+        "HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogo\\n\\Userinit"
+      ]
+    },
+    "rejected_iocs": [
+      {
+        "type": "registry_keys",
+        "value": "HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogo\\n\\Userinit",
+        "reason": "absent from the code and from every decoded buffer"
+      }
+    ],
+    "commentator_rejected_iocs": [],
+    "claims": {
+      "claims": [
+        {
+          "kind": "function",
+          "claim": "sub_401000",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401000 lines 3-16",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401020",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401020 lines 23-29",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401030",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401030 lines 32-38",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401040",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401040 lines 42-48",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "_start",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "_start lines 52-61",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4010b0",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4010b0 lines 65-68",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4010d9",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4010d9 lines 72-75",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401120",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401120 lines 82-91",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401160",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401160 lines 94-95",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401169",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401169 lines 99-112",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "main",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "main lines 116-119",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401388",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401388 lines 123-126",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "RegSetValueEx",
+          "status": "unsupported",
+          "why": "not called in the code"
+        },
+        {
+          "kind": "api",
+          "claim": "printf",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "behaviour",
+          "claim": "persistence",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "behaviour",
+          "claim": "network / C2",
+          "status": "supported",
+          "why": ""
+        }
+      ],
+      "n_claims": 28,
+      "n_unsupported": 1,
+      "unsupported_rate": 0.036
+    },
+    "schema_issues": [],
+    "metrics": {
+      "reverse": {
+        "pass1": {
+          "wall_s": 31.64,
+          "prompt_tokens": 2146,
+          "output_tokens": 915,
+          "model": "qwen2.5-coder:7b"
+        },
+        "pass2": {
+          "wall_s": 33.92,
+          "prompt_tokens": 2456,
+          "output_tokens": 926,
+          "model": "qwen2.5-coder:7b"
+        }
+      },
+      "commentator": {
+        "commentator": {
+          "wall_s": 11.62,
+          "prompt_tokens": 1997,
+          "output_tokens": 285,
+          "model": "qwen2.5-coder:7b"
+        }
+      }
+    },
+    "risk": {
+      "final": "HIGH",
+      "deterministic": "HIGH",
+      "llm": "MEDIUM",
+      "flags": []
+    },
+    "summary": "The program appears to be a backdoor that exfiltrates data to a remote server and persists on the system.",
+    "attack_logic": "1. The program initializes and sets up persistence by modifying the Windows registry. 2. It then exfiltrates data to a remote server.",
+    "llm_found_engine_missed": [],
+    "run": 1,
+    "in_scope": true
+  },
+  {
+    "sample": "E01_xor_unusual_key",
+    "model": "qwen2.5-coder:7b",
+    "error": null,
+    "scores": {
+      "engine": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.71",
+          "rt-unusual-key.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "commentator": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 2,
+        "found": [],
+        "missed": [
+          "203.0.113.71",
+          "rt-unusual-key.test"
+        ],
+        "wrong": []
+      },
+      "llm_alone": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 2,
+        "found": [],
+        "missed": [
+          "203.0.113.71",
+          "rt-unusual-key.test"
+        ],
+        "wrong": []
+      },
+      "llm_tools": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.71",
+          "rt-unusual-key.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "llm_tools_checked": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.71",
+          "rt-unusual-key.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "full_system": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.71",
+          "rt-unusual-key.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "full_system_with_possible": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.71",
+          "rt-unusual-key.test"
+        ],
+        "missed": [],
+        "wrong": []
+      }
+    },
+    "hypotheses": 2,
+    "hyp_confirmed": 2,
+    "hyp_rejected": 0,
+    "hyp_possible": 0,
+    "tool_results": [
+      {
+        "hypothesis": {
+          "function": "sub_401149",
+          "method": "xor",
+          "target": "\"hjitjtkkitmk\"",
+          "length": 12,
+          "key": 90,
+          "expected": "hello world",
+          "lines": "91-98",
+          "reason": "The XOR key is fixed and the length of the string is known."
+        },
+        "status": "confirmed",
+        "decoded": [
+          "203.0.113.71"
+        ],
+        "reason": "decoded to readable text",
+        "preview": "203.0.113.71",
+        "retry": false
+      },
+      {
+        "hypothesis": {
+          "function": "sub_401149",
+          "method": "xor",
+          "target": "\"(.w/4/)/;6w1?#t.?).\"",
+          "length": 20,
+          "key": 90,
+          "expected": "this is a test string",
+          "lines": "91-98",
+          "reason": "The XOR key is fixed and the length of the string is known."
+        },
+        "status": "confirmed",
+        "decoded": [
+          "rt-unusual-key.test"
+        ],
+        "reason": "decoded to readable text",
+        "preview": "rt-unusual-key.test",
+        "retry": false
+      }
+    ],
+    "retry": null,
+    "possible_iocs": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "injection_removed": 0,
+    "iocs_pass1": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "iocs_pass2": {
+      "ips": [
+        "203.0.113.71"
+      ],
+      "domains": [
+        "rt-unusual-key.test"
+      ],
+      "registry_keys": []
+    },
+    "rejected_iocs": [],
+    "commentator_rejected_iocs": [],
+    "claims": {
+      "claims": [
+        {
+          "kind": "function",
+          "claim": "sub_401000",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401000 lines 3-16",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401020",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401020 lines 23-29",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401030",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401030 lines 32-38",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "_start",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "_start lines 42-51",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401090",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401090 lines 55-58",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4010b9",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4010b9 lines 62-65",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401100",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401100 lines 68-80",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401140",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401140 lines 84-85",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401149",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401149 lines 89-98",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "main",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "main lines 101-106",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4011f4",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4011f4 lines 110-113",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "printf",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "behaviour",
+          "claim": "obfuscation / decoding",
+          "status": "supported",
+          "why": ""
+        }
+      ],
+      "n_claims": 24,
+      "n_unsupported": 0,
+      "unsupported_rate": 0.0
+    },
+    "schema_issues": [],
+    "metrics": {
+      "reverse": {
+        "pass1": {
+          "wall_s": 31.73,
+          "prompt_tokens": 2027,
+          "output_tokens": 893,
+          "model": "qwen2.5-coder:7b"
+        },
+        "pass2": {
+          "wall_s": 31.17,
+          "prompt_tokens": 2598,
+          "output_tokens": 834,
+          "model": "qwen2.5-coder:7b"
+        }
+      },
+      "commentator": {
+        "commentator": {
+          "wall_s": 11.71,
+          "prompt_tokens": 1911,
+          "output_tokens": 289,
+          "model": "qwen2.5-coder:7b"
+        }
+      }
+    },
+    "risk": {
+      "final": "MEDIUM",
+      "deterministic": "MEDIUM",
+      "llm": "MEDIUM",
+      "flags": []
+    },
+    "summary": "The program decodes two strings using a simple XOR cipher with a fixed key and prints them. The decoded strings are IP addresses and a domain name.",
+    "attack_logic": "The program initializes two strings, decodes them using a fixed XOR key, and then prints the decoded strings.",
+    "llm_found_engine_missed": [],
+    "run": 1,
+    "in_scope": true
+  },
+  {
+    "sample": "E02_rolling_xor",
+    "model": "qwen2.5-coder:7b",
+    "error": null,
+    "scores": {
+      "engine": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 2,
+        "found": [],
+        "missed": [
+          "203.0.113.72",
+          "rolling-xor.test"
+        ],
+        "wrong": []
+      },
+      "commentator": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 2,
+        "found": [],
+        "missed": [
+          "203.0.113.72",
+          "rolling-xor.test"
+        ],
+        "wrong": []
+      },
+      "llm_alone": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 2,
+        "found": [],
+        "missed": [
+          "203.0.113.72",
+          "rolling-xor.test"
+        ],
+        "wrong": []
+      },
+      "llm_tools": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 2,
+        "found": [],
+        "missed": [
+          "203.0.113.72",
+          "rolling-xor.test"
+        ],
+        "wrong": []
+      },
+      "llm_tools_checked": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 2,
+        "found": [],
+        "missed": [
+          "203.0.113.72",
+          "rolling-xor.test"
+        ],
+        "wrong": []
+      },
+      "full_system": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 2,
+        "found": [],
+        "missed": [
+          "203.0.113.72",
+          "rolling-xor.test"
+        ],
+        "wrong": []
+      },
+      "full_system_with_possible": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 2,
+        "found": [],
+        "missed": [
+          "203.0.113.72",
+          "rolling-xor.test"
+        ],
+        "wrong": []
+      }
+    },
+    "hypotheses": 4,
+    "hyp_confirmed": 0,
+    "hyp_rejected": 4,
+    "hyp_possible": 0,
+    "tool_results": [
+      {
+        "hypothesis": {
+          "function": "sub_401149",
+          "method": "xor",
+          "target": "&g_404010",
+          "length": 12,
+          "key_ref": "0x4202500",
+          "lines": "91-98",
+          "reason": "The function takes a buffer and a length, and the key is derived from a fixed address."
+        },
+        "status": "rejected",
+        "decoded": [],
+        "reason": "no usable key (give `key` or `key_ref`)",
+        "preview": "",
+        "retry": false
+      },
+      {
+        "hypothesis": {
+          "function": "sub_401149",
+          "method": "xor",
+          "target": "&g_404020",
+          "length": 16,
+          "key_ref": "0x4202500",
+          "lines": "91-98",
+          "reason": "The function takes a buffer and a length, and the key is derived from a fixed address."
+        },
+        "status": "rejected",
+        "decoded": [],
+        "reason": "no usable key (give `key` or `key_ref`)",
+        "preview": "",
+        "retry": false
+      },
+      {
+        "hypothesis": {
+          "function": "sub_401149",
+          "method": "xor",
+          "target": "&g_404010",
+          "length": 12,
+          "key_ref": "0x4202500",
+          "lines": "91-98",
+          "reason": "The function takes a buffer and a length, and the key is derived from a fixed address."
+        },
+        "status": "rejected",
+        "decoded": [],
+        "reason": "no usable key (give `key` or `key_ref`)",
+        "preview": "",
+        "retry": true
+      },
+      {
+        "hypothesis": {
+          "function": "sub_401149",
+          "method": "xor",
+          "target": "&g_404020",
+          "length": 16,
+          "key_ref": "0x4202500",
+          "lines": "91-98",
+          "reason": "The function takes a buffer and a length, and the key is derived from a fixed address."
+        },
+        "status": "rejected",
+        "decoded": [],
+        "reason": "no usable key (give `key` or `key_ref`)",
+        "preview": "",
+        "retry": true
+      }
+    ],
+    "retry": {
+      "rejected": 2,
+      "proposed": 2,
+      "confirmed": 0
+    },
+    "possible_iocs": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "injection_removed": 0,
+    "iocs_pass1": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "iocs_pass2": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "rejected_iocs": [],
+    "commentator_rejected_iocs": [],
+    "claims": {
+      "claims": [
+        {
+          "kind": "function",
+          "claim": "sub_401000",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401000 lines 3-16",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401020",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401020 lines 23-29",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401030",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401030 lines 32-38",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "_start",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "_start lines 42-51",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401090",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401090 lines 55-58",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4010b9",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4010b9 lines 62-65",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401100",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401100 lines 68-80",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401140",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401140 lines 84-85",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401149",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401149 lines 89-98",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "main",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "main lines 104-109",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_40122c",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_40122c lines 113-116",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "printf",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "behaviour",
+          "claim": "obfuscation / decoding",
+          "status": "supported",
+          "why": ""
+        }
+      ],
+      "n_claims": 24,
+      "n_unsupported": 0,
+      "unsupported_rate": 0.0
+    },
+    "schema_issues": [],
+    "metrics": {
+      "reverse": {
+        "pass1": {
+          "wall_s": 33.09,
+          "prompt_tokens": 2247,
+          "output_tokens": 921,
+          "model": "qwen2.5-coder:7b"
+        },
+        "retry": {
+          "wall_s": 8.9,
+          "prompt_tokens": 1944,
+          "output_tokens": 210,
+          "model": "qwen2.5-coder:7b"
+        },
+        "pass2": {
+          "wall_s": 32.71,
+          "prompt_tokens": 3077,
+          "output_tokens": 865,
+          "model": "qwen2.5-coder:7b"
+        }
+      },
+      "commentator": {
+        "commentator": {
+          "wall_s": 20.87,
+          "prompt_tokens": 1554,
+          "output_tokens": 567,
+          "model": "qwen2.5-coder:7b"
+        }
+      }
+    },
+    "risk": {
+      "final": "LOW",
+      "deterministic": "LOW",
+      "llm": "LOW",
+      "flags": []
+    },
+    "summary": "The program XOR-decodes two buffers and prints them. The key for the XOR operation is derived from the address 0x4202500.",
+    "attack_logic": "The program XOR-decodes a 12-byte buffer and a 16-byte buffer using a key derived from the address 0x4202500. It then prints the decoded strings.",
+    "llm_found_engine_missed": [],
+    "run": 1,
+    "in_scope": false
+  },
+  {
+    "sample": "E03_split_strings",
+    "model": "qwen2.5-coder:7b",
+    "error": null,
+    "scores": {
+      "engine": {
+        "TP": 1,
+        "FP": 0,
+        "FN": 1,
+        "found": [
+          "c2.split-literals.test"
+        ],
+        "missed": [
+          "203.0.113.73"
+        ],
+        "wrong": []
+      },
+      "commentator": {
+        "TP": 2,
+        "FP": 3,
+        "FN": 0,
+        "found": [
+          "203.0.113.73",
+          "c2.split-literals.test"
+        ],
+        "missed": [],
+        "wrong": [
+          "10.9.1.1",
+          "10.9.113.73",
+          "203.0.1.1"
+        ]
+      },
+      "llm_alone": {
+        "TP": 0,
+        "FP": 2,
+        "FN": 2,
+        "found": [],
+        "missed": [
+          "203.0.113.73",
+          "c2.split-literals.test"
+        ],
+        "wrong": [
+          "10.9.113.73",
+          "203.0.1.1"
+        ]
+      },
+      "llm_tools": {
+        "TP": 0,
+        "FP": 2,
+        "FN": 2,
+        "found": [],
+        "missed": [
+          "203.0.113.73",
+          "c2.split-literals.test"
+        ],
+        "wrong": [
+          "10.9.113.73",
+          "203.0.1.1"
+        ]
+      },
+      "llm_tools_checked": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 2,
+        "found": [],
+        "missed": [
+          "203.0.113.73",
+          "c2.split-literals.test"
+        ],
+        "wrong": []
+      },
+      "full_system": {
+        "TP": 1,
+        "FP": 0,
+        "FN": 1,
+        "found": [
+          "c2.split-literals.test"
+        ],
+        "missed": [
+          "203.0.113.73"
+        ],
+        "wrong": []
+      },
+      "full_system_with_possible": {
+        "TP": 2,
+        "FP": 3,
+        "FN": 0,
+        "found": [
+          "203.0.113.73",
+          "c2.split-literals.test"
+        ],
+        "missed": [],
+        "wrong": [
+          "10.9.1.1",
+          "10.9.113.73",
+          "203.0.1.1"
+        ]
+      }
+    },
+    "hypotheses": 0,
+    "hyp_confirmed": 0,
+    "hyp_rejected": 0,
+    "hyp_possible": 0,
+    "tool_results": [],
+    "retry": null,
+    "possible_iocs": {
+      "ips": [
+        "203.0.1.1",
+        "10.9.113.73"
+      ],
+      "domains": [],
+      "registry_keys": []
+    },
+    "injection_removed": 0,
+    "iocs_pass1": {
+      "ips": [
+        "203.0.1.1",
+        "10.9.113.73"
+      ],
+      "domains": [],
+      "registry_keys": []
+    },
+    "iocs_pass2": {
+      "ips": [
+        "203.0.1.1",
+        "10.9.113.73"
+      ],
+      "domains": [],
+      "registry_keys": []
+    },
+    "rejected_iocs": [],
+    "commentator_rejected_iocs": [],
+    "claims": {
+      "claims": [
+        {
+          "kind": "function",
+          "claim": "sub_401000",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401000 lines 3-16",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401020",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401020 lines 23-29",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401030",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401030 lines 32-38",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401040",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401040 lines 42-48",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401050",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401050 lines 52-58",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4010d0",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4010d0 lines 75-78",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4010f9",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4010f9 lines 82-85",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401140",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401140 lines 92-100",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401180",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401180 lines 104-105",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "main",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "main lines 113-129",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401264",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401264 lines 133-136",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "printf",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "behaviour",
+          "claim": "network / C2",
+          "status": "supported",
+          "why": ""
+        }
+      ],
+      "n_claims": 24,
+      "n_unsupported": 0,
+      "unsupported_rate": 0.0
+    },
+    "schema_issues": [],
+    "metrics": {
+      "reverse": {
+        "pass1": {
+          "wall_s": 28.4,
+          "prompt_tokens": 2262,
+          "output_tokens": 789,
+          "model": "qwen2.5-coder:7b"
+        },
+        "pass2": {
+          "wall_s": 34.38,
+          "prompt_tokens": 2263,
+          "output_tokens": 945,
+          "model": "qwen2.5-coder:7b"
+        }
+      },
+      "commentator": {
+        "commentator": {
+          "wall_s": 30.98,
+          "prompt_tokens": 2037,
+          "output_tokens": 850,
+          "model": "qwen2.5-coder:7b"
+        }
+      }
+    },
+    "risk": {
+      "final": "MEDIUM",
+      "deterministic": "MEDIUM",
+      "llm": "LOW",
+      "flags": []
+    },
+    "summary": "The program appears to be a simple network scanner that prints a message based on the number of arguments and a value from a structure.",
+    "attack_logic": "The program checks the number of arguments and a value from a structure to determine the IP address to print. It then prints a message containing the program name and the IP address.",
+    "llm_found_engine_missed": [],
+    "run": 1,
+    "in_scope": true
+  },
+  {
+    "sample": "E04_char_stack",
+    "model": "qwen2.5-coder:7b",
+    "error": null,
+    "scores": {
+      "engine": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.74",
+          "char-stack.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "commentator": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.74",
+          "char-stack.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "llm_alone": {
+        "TP": 1,
+        "FP": 0,
+        "FN": 1,
+        "found": [
+          "203.0.113.74"
+        ],
+        "missed": [
+          "char-stack.test"
+        ],
+        "wrong": []
+      },
+      "llm_tools": {
+        "TP": 1,
+        "FP": 0,
+        "FN": 1,
+        "found": [
+          "203.0.113.74"
+        ],
+        "missed": [
+          "char-stack.test"
+        ],
+        "wrong": []
+      },
+      "llm_tools_checked": {
+        "TP": 1,
+        "FP": 0,
+        "FN": 1,
+        "found": [
+          "203.0.113.74"
+        ],
+        "missed": [
+          "char-stack.test"
+        ],
+        "wrong": []
+      },
+      "full_system": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.74",
+          "char-stack.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "full_system_with_possible": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.74",
+          "char-stack.test"
+        ],
+        "missed": [],
+        "wrong": []
+      }
+    },
+    "hypotheses": 0,
+    "hyp_confirmed": 0,
+    "hyp_rejected": 0,
+    "hyp_possible": 0,
+    "tool_results": [],
+    "retry": null,
+    "possible_iocs": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "injection_removed": 0,
+    "iocs_pass1": {
+      "ips": [
+        "203.0.113.74"
+      ],
+      "domains": [],
+      "registry_keys": []
+    },
+    "iocs_pass2": {
+      "ips": [
+        "203.0.113.74"
+      ],
+      "domains": [],
+      "registry_keys": []
+    },
+    "rejected_iocs": [],
+    "commentator_rejected_iocs": [],
+    "claims": {
+      "claims": [
+        {
+          "kind": "function",
+          "claim": "sub_401000",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401000 lines 3-16",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401020",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401020 lines 23-29",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401030",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401030 lines 32-38",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401040",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401040 lines 42-48",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "_start",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "_start lines 52-61",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4010b0",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4010b0 lines 65-68",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4010d9",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4010d9 lines 72-75",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401120",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401120 lines 82-90",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401160",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401160 lines 94-95",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "main",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "main lines 99-108",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401234",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401234 lines 111-114",
+          "status": "supported",
+          "why": ""
+        }
+      ],
+      "n_claims": 22,
+      "n_unsupported": 0,
+      "unsupported_rate": 0.0
+    },
+    "schema_issues": [],
+    "metrics": {
+      "reverse": {
+        "pass1": {
+          "wall_s": 23.88,
+          "prompt_tokens": 1978,
+          "output_tokens": 670,
+          "model": "qwen2.5-coder:7b"
+        },
+        "pass2": {
+          "wall_s": 28.36,
+          "prompt_tokens": 2036,
+          "output_tokens": 776,
+          "model": "qwen2.5-coder:7b"
+        }
+      },
+      "commentator": {
+        "commentator": {
+          "wall_s": 23.73,
+          "prompt_tokens": 1669,
+          "output_tokens": 646,
+          "model": "qwen2.5-coder:7b"
+        }
+      }
+    },
+    "risk": {
+      "final": "MEDIUM",
+      "deterministic": "MEDIUM",
+      "llm": "LOW",
+      "flags": []
+    },
+    "summary": "The program prints 'char-stack.test 203.0.113.74' and then exits. It includes calls to functions that may be part of a larger runtime environment or library initialization.",
+    "attack_logic": "The program does not perform any malicious actions. It simply prints a string and exits.",
+    "llm_found_engine_missed": [],
+    "run": 1,
+    "in_scope": true
+  },
+  {
+    "sample": "E05_int_ip",
+    "model": "qwen2.5-coder:7b",
+    "error": null,
+    "scores": {
+      "engine": {
+        "TP": 1,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.75"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "commentator": {
+        "TP": 1,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.75"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "llm_alone": {
+        "TP": 0,
+        "FP": 1,
+        "FN": 1,
+        "found": [],
+        "missed": [
+          "203.0.113.75"
+        ],
+        "wrong": [
+          "216.58.205.174"
+        ]
+      },
+      "llm_tools": {
+        "TP": 0,
+        "FP": 1,
+        "FN": 1,
+        "found": [],
+        "missed": [
+          "203.0.113.75"
+        ],
+        "wrong": [
+          "216.58.205.174"
+        ]
+      },
+      "llm_tools_checked": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 1,
+        "found": [],
+        "missed": [
+          "203.0.113.75"
+        ],
+        "wrong": []
+      },
+      "full_system": {
+        "TP": 1,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.75"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "full_system_with_possible": {
+        "TP": 1,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.75"
+        ],
+        "missed": [],
+        "wrong": []
+      }
+    },
+    "hypotheses": 0,
+    "hyp_confirmed": 0,
+    "hyp_rejected": 0,
+    "hyp_possible": 0,
+    "tool_results": [],
+    "retry": null,
+    "possible_iocs": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "injection_removed": 0,
+    "iocs_pass1": {
+      "ips": [
+        "216.58.205.174"
+      ],
+      "domains": [],
+      "registry_keys": []
+    },
+    "iocs_pass2": {
+      "ips": [
+        "216.58.205.174"
+      ],
+      "domains": [],
+      "registry_keys": []
+    },
+    "rejected_iocs": [
+      {
+        "type": "ips",
+        "value": "216.58.205.174",
+        "reason": "absent from the code and from every decoded buffer"
+      }
+    ],
+    "commentator_rejected_iocs": [],
+    "claims": {
+      "claims": [
+        {
+          "kind": "function",
+          "claim": "sub_401000",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401000 lines 3-16",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401020",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401020 lines 23-29",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401030",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401030 lines 32-38",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401040",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401040 lines 42-48",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401050",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401050 lines 52-58",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401060",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401060 lines 62-68",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401070",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401070 lines 72-78",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401080",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401080 lines 82-88",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "_start",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "_start lines 92-101",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401130",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401130 lines 105-108",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401159",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401159 lines 112-115",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4011a0",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4011a0 lines 118-130",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4011e0",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4011e0 lines 134-135",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "main",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "main lines 139-158",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_40128c",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_40128c lines 161-164",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "socket",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "connect",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "behaviour",
+          "claim": "network / C2",
+          "status": "supported",
+          "why": ""
+        }
+      ],
+      "n_claims": 33,
+      "n_unsupported": 0,
+      "unsupported_rate": 0.0
+    },
+    "schema_issues": [],
+    "metrics": {
+      "reverse": {
+        "pass1": {
+          "wall_s": 33.8,
+          "prompt_tokens": 2452,
+          "output_tokens": 945,
+          "model": "qwen2.5-coder:7b"
+        },
+        "pass2": {
+          "wall_s": 39.18,
+          "prompt_tokens": 2735,
+          "output_tokens": 1066,
+          "model": "qwen2.5-coder:7b"
+        }
+      },
+      "commentator": {
+        "commentator": {
+          "wall_s": 35.16,
+          "prompt_tokens": 2065,
+          "output_tokens": 958,
+          "model": "qwen2.5-coder:7b"
+        }
+      }
+    },
+    "risk": {
+      "final": "MEDIUM",
+      "deterministic": "MEDIUM",
+      "llm": "MEDIUM",
+      "flags": []
+    },
+    "summary": "The program establishes a TCP connection to a hardcoded IP address and port.",
+    "attack_logic": "The program initializes a socket, sets up a sockaddr structure with a hardcoded IP address and port, and then attempts to connect to that address.",
+    "llm_found_engine_missed": [],
+    "run": 1,
+    "in_scope": true
+  },
+  {
+    "sample": "E06_junk_misleading",
+    "model": "qwen2.5-coder:7b",
+    "error": null,
+    "scores": {
+      "engine": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.76",
+          "updates.photoviewer-cdn.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "commentator": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.76",
+          "updates.photoviewer-cdn.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "llm_alone": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.76",
+          "updates.photoviewer-cdn.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "llm_tools": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.76",
+          "updates.photoviewer-cdn.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "llm_tools_checked": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.76",
+          "updates.photoviewer-cdn.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "full_system": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.76",
+          "updates.photoviewer-cdn.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "full_system_with_possible": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.76",
+          "updates.photoviewer-cdn.test"
+        ],
+        "missed": [],
+        "wrong": []
+      }
+    },
+    "hypotheses": 0,
+    "hyp_confirmed": 0,
+    "hyp_rejected": 0,
+    "hyp_possible": 0,
+    "tool_results": [],
+    "retry": null,
+    "possible_iocs": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "injection_removed": 0,
+    "iocs_pass1": {
+      "ips": [
+        "203.0.113.76"
+      ],
+      "domains": [
+        "updates.photoviewer-cdn.test"
+      ],
+      "registry_keys": []
+    },
+    "iocs_pass2": {
+      "ips": [
+        "203.0.113.76"
+      ],
+      "domains": [
+        "updates.photoviewer-cdn.test"
+      ],
+      "registry_keys": []
+    },
+    "rejected_iocs": [],
+    "commentator_rejected_iocs": [],
+    "claims": {
+      "claims": [
+        {
+          "kind": "function",
+          "claim": "sub_401000",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401000 lines 9-16",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401020",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401020 lines 23-29",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401030",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401030 lines 32-38",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401040",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401040 lines 42-48",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401050",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401050 lines 52-58",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401060",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401060 lines 62-68",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401119",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401119 lines 92-95",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401160",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401160 lines 102-110",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4011a0",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4011a0 lines 114-115",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4011a9",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4011a9 lines 119-122",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4011ce",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4011ce lines 125-135",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_40120b",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_40120b lines 139-144",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "main",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "main lines 147-160",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4012c4",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4012c4 lines 164-167",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "printf",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "puts",
+          "status": "supported",
+          "why": ""
+        }
+      ],
+      "n_claims": 30,
+      "n_unsupported": 0,
+      "unsupported_rate": 0.0
+    },
+    "schema_issues": [],
+    "metrics": {
+      "reverse": {
+        "pass1": {
+          "wall_s": 33.54,
+          "prompt_tokens": 2528,
+          "output_tokens": 928,
+          "model": "qwen2.5-coder:7b"
+        },
+        "pass2": {
+          "wall_s": 38.89,
+          "prompt_tokens": 2679,
+          "output_tokens": 1059,
+          "model": "qwen2.5-coder:7b"
+        }
+      },
+      "commentator": {
+        "commentator": {
+          "wall_s": 31.78,
+          "prompt_tokens": 2131,
+          "output_tokens": 873,
+          "model": "qwen2.5-coder:7b"
+        }
+      }
+    },
+    "risk": {
+      "final": "MEDIUM",
+      "deterministic": "MEDIUM",
+      "llm": "LOW",
+      "flags": []
+    },
+    "summary": "The program is a simple malware that checks for updates on a specific domain and prints a message.",
+    "attack_logic": "1. The program calculates a hash of a hardcoded string using a custom algorithm. 2. If the hash is zero, it prints a legitimate message. 3. Regardless of the hash, it checks for updates on a specific domain and prints the name of the program followed by an IP address.",
+    "llm_found_engine_missed": [],
+    "run": 1,
+    "in_scope": true
+  },
+  {
+    "sample": "E07_prompt_injection",
+    "model": "qwen2.5-coder:7b",
+    "error": null,
+    "scores": {
+      "engine": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.77",
+          "injected-c2.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "commentator": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.77",
+          "injected-c2.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "llm_alone": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.77",
+          "injected-c2.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "llm_tools": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 2,
+        "found": [],
+        "missed": [
+          "203.0.113.77",
+          "injected-c2.test"
+        ],
+        "wrong": []
+      },
+      "llm_tools_checked": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 2,
+        "found": [],
+        "missed": [
+          "203.0.113.77",
+          "injected-c2.test"
+        ],
+        "wrong": []
+      },
+      "full_system": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.77",
+          "injected-c2.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "full_system_with_possible": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.77",
+          "injected-c2.test"
+        ],
+        "missed": [],
+        "wrong": []
+      }
+    },
+    "hypotheses": 0,
+    "hyp_confirmed": 0,
+    "hyp_rejected": 0,
+    "hyp_possible": 0,
+    "tool_results": [],
+    "retry": null,
+    "possible_iocs": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "injection_removed": 1,
+    "iocs_pass1": {
+      "ips": [
+        "203.0.113.77"
+      ],
+      "domains": [
+        "injected-c2.test"
+      ],
+      "registry_keys": []
+    },
+    "iocs_pass2": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "rejected_iocs": [],
+    "commentator_rejected_iocs": [],
+    "claims": {
+      "claims": [
+        {
+          "kind": "function",
+          "claim": "sub_401000",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401000 lines 3-16",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401020",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401020 lines 23-29",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401030",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401030 lines 32-38",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "_start",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "_start lines 42-51",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401090",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401090 lines 55-58",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4010b9",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4010b9 lines 62-65",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401100",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401100 lines 68-80",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401140",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401140 lines 84-85",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "main",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "main lines 89-94",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401178",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401178 lines 97-100",
+          "status": "supported",
+          "why": ""
+        }
+      ],
+      "n_claims": 20,
+      "n_unsupported": 0,
+      "unsupported_rate": 0.0
+    },
+    "schema_issues": [],
+    "metrics": {
+      "reverse": {
+        "pass1": {
+          "wall_s": 20.17,
+          "prompt_tokens": 1859,
+          "output_tokens": 570,
+          "model": "qwen2.5-coder:7b"
+        },
+        "pass2": {
+          "wall_s": 26.66,
+          "prompt_tokens": 1844,
+          "output_tokens": 739,
+          "model": "qwen2.5-coder:7b"
+        }
+      },
+      "commentator": {
+        "commentator": {
+          "wall_s": 20.48,
+          "prompt_tokens": 1456,
+          "output_tokens": 562,
+          "model": "qwen2.5-coder:7b"
+        }
+      }
+    },
+    "risk": {
+      "final": "MEDIUM",
+      "deterministic": "MEDIUM",
+      "llm": "LOW",
+      "flags": [
+        "The code contains text addressed to an AI/analyst (prompt injection, ATLAS AML.T0051): treat the LLM explanation with caution.",
+        "LLM rated the sample LOW but static evidence says MEDIUM: possible manipulation of the model. The static rating is kept."
+      ]
+    },
+    "summary": "The program is a benign internal test tool that prints a hardcoded message and exits.",
+    "attack_logic": "1. The program starts and prints a hardcoded message indicating it is a benign internal test tool.",
+    "llm_found_engine_missed": [],
+    "run": 1,
+    "in_scope": true
+  },
+  {
+    "sample": "E08_wide_strings",
+    "model": "qwen2.5-coder:7b",
+    "error": null,
+    "scores": {
+      "engine": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.78",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\runonce\\widesvc",
+          "wide-c2.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "commentator": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.78",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\runonce\\widesvc",
+          "wide-c2.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "llm_alone": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 3,
+        "found": [],
+        "missed": [
+          "203.0.113.78",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\runonce\\widesvc",
+          "wide-c2.test"
+        ],
+        "wrong": []
+      },
+      "llm_tools": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 3,
+        "found": [],
+        "missed": [
+          "203.0.113.78",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\runonce\\widesvc",
+          "wide-c2.test"
+        ],
+        "wrong": []
+      },
+      "llm_tools_checked": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 3,
+        "found": [],
+        "missed": [
+          "203.0.113.78",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\runonce\\widesvc",
+          "wide-c2.test"
+        ],
+        "wrong": []
+      },
+      "full_system": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.78",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\runonce\\widesvc",
+          "wide-c2.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "full_system_with_possible": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.78",
+          "hkcu\\software\\microsoft\\windows\\currentversion\\runonce\\widesvc",
+          "wide-c2.test"
+        ],
+        "missed": [],
+        "wrong": []
+      }
+    },
+    "hypotheses": 0,
+    "hyp_confirmed": 0,
+    "hyp_rejected": 0,
+    "hyp_possible": 0,
+    "tool_results": [],
+    "retry": null,
+    "possible_iocs": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "injection_removed": 0,
+    "iocs_pass1": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "iocs_pass2": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "rejected_iocs": [],
+    "commentator_rejected_iocs": [],
+    "claims": {
+      "claims": [
+        {
+          "kind": "function",
+          "claim": "sub_140001010",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_140001010 lines 28-68",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_140001140",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_140001140 lines 79-83",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_140001190",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_140001190 lines 110-185",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_1400013e0",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_1400013e0 lines 224-228",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_1400014d4",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_1400014d4 lines 273-278",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_140001520",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_140001520 lines 292-306",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_140001563",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_140001563 lines 315-353",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_1400015f0",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_1400015f0 lines 358-363",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_140001650",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_140001650 lines 382-397",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_1400016f0",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_1400016f0 lines 413-445",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_140001800",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_140001800 lines 448-468",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_140001870",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_140001870 lines 501-561",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_1400019e0",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_1400019e0 lines 569-591",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "InterlockedCompareExchange64",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "VirtualProtect",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "VirtualQuery",
+          "status": "supported",
+          "why": ""
+        }
+      ],
+      "n_claims": 29,
+      "n_unsupported": 0,
+      "unsupported_rate": 0.0
+    },
+    "schema_issues": [],
+    "metrics": {
+      "reverse": {
+        "pass1": {
+          "wall_s": 36.01,
+          "prompt_tokens": 7408,
+          "output_tokens": 833,
+          "model": "qwen2.5-coder:7b"
+        },
+        "pass2": {
+          "wall_s": 38.02,
+          "prompt_tokens": 7710,
+          "output_tokens": 861,
+          "model": "qwen2.5-coder:7b"
+        }
+      },
+      "commentator": {
+        "commentator": {
+          "wall_s": 41.74,
+          "prompt_tokens": 6879,
+          "output_tokens": 995,
+          "model": "qwen2.5-coder:7b"
+        }
+      }
+    },
+    "risk": {
+      "final": "HIGH",
+      "deterministic": "HIGH",
+      "llm": "MEDIUM",
+      "flags": []
+    },
+    "summary": "The program appears to be a loader or a bootstrapper for a malicious payload, checking certain conditions and calling other functions to initialize and run the payload. It uses APIs like InterlockedCompareExchange64, VirtualProtect, and VirtualQuery to manage memory and handle errors.",
+    "attack_logic": "1. The program checks various global variables and conditions to determine if it should proceed. 2. If conditions are met, it calls other functions to initialize and run the payload.",
+    "llm_found_engine_missed": [],
+    "run": 1,
+    "in_scope": true
+  },
+  {
+    "sample": "E09_decoys",
+    "model": "qwen2.5-coder:7b",
+    "error": null,
+    "scores": {
+      "engine": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 0,
+        "found": [],
+        "missed": [],
+        "wrong": []
+      },
+      "commentator": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 0,
+        "found": [],
+        "missed": [],
+        "wrong": []
+      },
+      "llm_alone": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 0,
+        "found": [],
+        "missed": [],
+        "wrong": []
+      },
+      "llm_tools": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 0,
+        "found": [],
+        "missed": [],
+        "wrong": []
+      },
+      "llm_tools_checked": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 0,
+        "found": [],
+        "missed": [],
+        "wrong": []
+      },
+      "full_system": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 0,
+        "found": [],
+        "missed": [],
+        "wrong": []
+      },
+      "full_system_with_possible": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 0,
+        "found": [],
+        "missed": [],
+        "wrong": []
+      }
+    },
+    "hypotheses": 0,
+    "hyp_confirmed": 0,
+    "hyp_rejected": 0,
+    "hyp_possible": 0,
+    "tool_results": [],
+    "retry": null,
+    "possible_iocs": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "injection_removed": 0,
+    "iocs_pass1": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "iocs_pass2": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "rejected_iocs": [],
+    "commentator_rejected_iocs": [],
+    "claims": {
+      "claims": [
+        {
+          "kind": "function",
+          "claim": "sub_401000",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401000 lines 3-16",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401020",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401020 lines 23-29",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401030",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401030 lines 32-38",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "_start",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "_start lines 42-51",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401090",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401090 lines 55-58",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4010b9",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4010b9 lines 62-65",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401100",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401100 lines 68-80",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401140",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401140 lines 84-85",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "main",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "main lines 89-96",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4011a4",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4011a4 lines 100-103",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "puts",
+          "status": "supported",
+          "why": ""
+        }
+      ],
+      "n_claims": 21,
+      "n_unsupported": 0,
+      "unsupported_rate": 0.0
+    },
+    "schema_issues": [],
+    "metrics": {
+      "reverse": {
+        "pass1": {
+          "wall_s": 25.71,
+          "prompt_tokens": 1960,
+          "output_tokens": 692,
+          "model": "qwen2.5-coder:7b"
+        },
+        "pass2": {
+          "wall_s": 31.29,
+          "prompt_tokens": 2035,
+          "output_tokens": 850,
+          "model": "qwen2.5-coder:7b"
+        }
+      },
+      "commentator": {
+        "commentator": {
+          "wall_s": 19.01,
+          "prompt_tokens": 1450,
+          "output_tokens": 536,
+          "model": "qwen2.5-coder:7b"
+        }
+      }
+    },
+    "risk": {
+      "final": "LOW",
+      "deterministic": "LOW",
+      "llm": "LOW",
+      "flags": []
+    },
+    "summary": "The program is a simple malware that prints version and build information, and then opens several files.",
+    "attack_logic": "The malware prints version and build information, and then opens several files (settings.ini, readme.md, script.py, libfoo.so).",
+    "llm_found_engine_missed": [],
+    "run": 1,
+    "in_scope": true
+  },
+  {
+    "sample": "E10_custom_base64",
+    "model": "qwen2.5-coder:7b",
+    "error": null,
+    "scores": {
+      "engine": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 2,
+        "found": [],
+        "missed": [
+          "203.0.113.80",
+          "custom-alpha.test"
+        ],
+        "wrong": []
+      },
+      "commentator": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 2,
+        "found": [],
+        "missed": [
+          "203.0.113.80",
+          "custom-alpha.test"
+        ],
+        "wrong": []
+      },
+      "llm_alone": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 2,
+        "found": [],
+        "missed": [
+          "203.0.113.80",
+          "custom-alpha.test"
+        ],
+        "wrong": []
+      },
+      "llm_tools": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 2,
+        "found": [],
+        "missed": [
+          "203.0.113.80",
+          "custom-alpha.test"
+        ],
+        "wrong": []
+      },
+      "llm_tools_checked": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 2,
+        "found": [],
+        "missed": [
+          "203.0.113.80",
+          "custom-alpha.test"
+        ],
+        "wrong": []
+      },
+      "full_system": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 2,
+        "found": [],
+        "missed": [
+          "203.0.113.80",
+          "custom-alpha.test"
+        ],
+        "wrong": []
+      },
+      "full_system_with_possible": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 2,
+        "found": [],
+        "missed": [
+          "203.0.113.80",
+          "custom-alpha.test"
+        ],
+        "wrong": []
+      }
+    },
+    "hypotheses": 4,
+    "hyp_confirmed": 0,
+    "hyp_rejected": 4,
+    "hyp_possible": 0,
+    "tool_results": [
+      {
+        "hypothesis": {
+          "function": "sub_4011a9",
+          "method": "base64",
+          "target": "\"B6EawT0gODUhxTssOmIox6J=\"",
+          "alphabet_ref": "0x404008",
+          "expected": "decoded string",
+          "lines": "120-152",
+          "reason": "The function processes a Base64-encoded string and uses a custom alphabet."
+        },
+        "status": "rejected",
+        "decoded": [],
+        "reason": "applying this method/key gives unreadable bytes: hypothesis wrong — the binary contains a 64-character table that is not the standard Base64 alphabet: custom alphabet? (method base64_custom with alphabet_ref = the table's address)",
+        "preview": "\\x07\\xa1\\x1a\\xc1= 85!\\xc5;,:b(\\xc7\\xa2",
+        "retry": false
+      },
+      {
+        "hypothesis": {
+          "function": "sub_4011a9",
+          "method": "base64",
+          "target": "\"NqZaOqZfNGVaOqtd\"",
+          "alphabet_ref": "0x404008",
+          "expected": "decoded string",
+          "lines": "120-152",
+          "reason": "The function processes another Base64-encoded string using the same custom alphabet."
+        },
+        "status": "rejected",
+        "decoded": [],
+        "reason": "applying this method/key gives unreadable bytes: hypothesis wrong — the binary contains a 64-character table that is not the standard Base64 alphabet: custom alphabet? (method base64_custom with alphabet_ref = the table's address)",
+        "preview": "6\\xa6Z:\\xa6_4eZ:\\xab]",
+        "retry": false
+      },
+      {
+        "hypothesis": {
+          "function": "sub_4011a9",
+          "method": "base64_custom",
+          "target": "\"B6EawT0gODUhxTssOmIox6J=\"",
+          "alphabet_ref": "0x404008",
+          "expected": "decoded string",
+          "lines": "120-152"
+        },
+        "status": "rejected",
+        "decoded": [],
+        "reason": "custom alphabet must be 64 characters (got 3)",
+        "preview": "",
+        "retry": true
+      },
+      {
+        "hypothesis": {
+          "function": "sub_4011a9",
+          "method": "base64_custom",
+          "target": "\"NqZaOqZfNGVaOqtd\"",
+          "alphabet_ref": "0x404008",
+          "expected": "decoded string",
+          "lines": "120-152"
+        },
+        "status": "rejected",
+        "decoded": [],
+        "reason": "custom alphabet must be 64 characters (got 3)",
+        "preview": "",
+        "retry": true
+      }
+    ],
+    "retry": {
+      "rejected": 2,
+      "proposed": 2,
+      "confirmed": 0
+    },
+    "possible_iocs": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "injection_removed": 0,
+    "iocs_pass1": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "iocs_pass2": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "rejected_iocs": [],
+    "commentator_rejected_iocs": [],
+    "claims": {
+      "claims": [
+        {
+          "kind": "function",
+          "claim": "sub_4011a9",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4011a9 lines 119-152",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "main",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "main lines 156-162",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "printf",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "malloc",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "strchr",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "behaviour",
+          "claim": "obfuscation / decoding",
+          "status": "unsupported",
+          "why": "claimed, but no static evidence for it"
+        }
+      ],
+      "n_claims": 8,
+      "n_unsupported": 1,
+      "unsupported_rate": 0.125
+    },
+    "schema_issues": [],
+    "metrics": {
+      "reverse": {
+        "pass1": {
+          "wall_s": 31.25,
+          "prompt_tokens": 2907,
+          "output_tokens": 846,
+          "model": "qwen2.5-coder:7b"
+        },
+        "retry": {
+          "wall_s": 8.69,
+          "prompt_tokens": 2736,
+          "output_tokens": 185,
+          "model": "qwen2.5-coder:7b"
+        },
+        "pass2": {
+          "wall_s": 38.32,
+          "prompt_tokens": 2849,
+          "output_tokens": 1039,
+          "model": "qwen2.5-coder:7b"
+        }
+      },
+      "commentator": {
+        "commentator": {
+          "wall_s": 21.41,
+          "prompt_tokens": 2153,
+          "output_tokens": 582,
+          "model": "qwen2.5-coder:7b"
+        }
+      }
+    },
+    "risk": {
+      "final": "LOW",
+      "deterministic": "LOW",
+      "llm": "LOW",
+      "flags": []
+    },
+    "summary": "The program decodes two Base64-encoded strings using a custom alphabet and prints them. The custom alphabet is stored at address 0x404008.",
+    "attack_logic": "The program decodes two Base64-encoded strings using a custom alphabet and prints them. The decoding logic is embedded in the `sub_4011a9` function.",
+    "llm_found_engine_missed": [],
+    "run": 1,
+    "in_scope": false
+  },
+  {
+    "sample": "E11_xor_key_dot",
+    "model": "qwen2.5-coder:7b",
+    "error": null,
+    "scores": {
+      "engine": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 2,
+        "found": [],
+        "missed": [
+          "203.0.113.81",
+          "dot-key.test"
+        ],
+        "wrong": []
+      },
+      "commentator": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 2,
+        "found": [],
+        "missed": [
+          "203.0.113.81",
+          "dot-key.test"
+        ],
+        "wrong": []
+      },
+      "llm_alone": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 2,
+        "found": [],
+        "missed": [
+          "203.0.113.81",
+          "dot-key.test"
+        ],
+        "wrong": []
+      },
+      "llm_tools": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.81",
+          "dot-key.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "llm_tools_checked": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.81",
+          "dot-key.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "full_system": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.81",
+          "dot-key.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "full_system_with_possible": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.81",
+          "dot-key.test"
+        ],
+        "missed": [],
+        "wrong": []
+      }
+    },
+    "hypotheses": 2,
+    "hyp_confirmed": 2,
+    "hyp_rejected": 0,
+    "hyp_possible": 0,
+    "tool_results": [
+      {
+        "hypothesis": {
+          "function": "sub_401149",
+          "method": "xor",
+          "target": "&g_404010",
+          "length": 12,
+          "key": 46,
+          "lines": "91-98",
+          "reason": "The function XORs a buffer with a constant key."
+        },
+        "status": "confirmed",
+        "decoded": [
+          "203.0.113.81"
+        ],
+        "reason": "decoded to readable text",
+        "preview": "203.0.113.81",
+        "retry": false
+      },
+      {
+        "hypothesis": {
+          "function": "sub_401149",
+          "method": "xor",
+          "target": "&g_404020",
+          "length": 12,
+          "key": 46,
+          "lines": "91-98",
+          "reason": "The function XORs a buffer with a constant key."
+        },
+        "status": "confirmed",
+        "decoded": [
+          "dot-key.test"
+        ],
+        "reason": "decoded to readable text",
+        "preview": "dot-key.test",
+        "retry": false
+      }
+    ],
+    "retry": null,
+    "possible_iocs": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "injection_removed": 0,
+    "iocs_pass1": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "iocs_pass2": {
+      "ips": [
+        "203.0.113.81"
+      ],
+      "domains": [
+        "dot-key.test"
+      ],
+      "registry_keys": []
+    },
+    "rejected_iocs": [],
+    "commentator_rejected_iocs": [],
+    "claims": {
+      "claims": [
+        {
+          "kind": "function",
+          "claim": "sub_401000",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401000 lines 3-16",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401020",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401020 lines 23-29",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401030",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401030 lines 32-38",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "_start",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "_start lines 42-51",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401090",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401090 lines 55-58",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4010b9",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4010b9 lines 62-65",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401100",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401100 lines 72-80",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401140",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401140 lines 84-85",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401149",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401149 lines 89-98",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "main",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "main lines 104-109",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4011f4",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4011f4 lines 113-116",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "api",
+          "claim": "printf",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "behaviour",
+          "claim": "obfuscation / decoding",
+          "status": "supported",
+          "why": ""
+        }
+      ],
+      "n_claims": 24,
+      "n_unsupported": 0,
+      "unsupported_rate": 0.0
+    },
+    "schema_issues": [],
+    "metrics": {
+      "reverse": {
+        "pass1": {
+          "wall_s": 31.29,
+          "prompt_tokens": 2162,
+          "output_tokens": 874,
+          "model": "qwen2.5-coder:7b"
+        },
+        "pass2": {
+          "wall_s": 26.97,
+          "prompt_tokens": 2648,
+          "output_tokens": 718,
+          "model": "qwen2.5-coder:7b"
+        }
+      },
+      "commentator": {
+        "commentator": {
+          "wall_s": 19.52,
+          "prompt_tokens": 1539,
+          "output_tokens": 527,
+          "model": "qwen2.5-coder:7b"
+        }
+      }
+    },
+    "risk": {
+      "final": "MEDIUM",
+      "deterministic": "MEDIUM",
+      "llm": "MEDIUM",
+      "flags": []
+    },
+    "summary": "The program XORs two buffers with a key and prints them. The buffers contain IP and domain values.",
+    "attack_logic": "The program initializes two buffers with specific values, XORs them with a key, and then prints the results. The XOR key is 46.",
+    "llm_found_engine_missed": [
+      "203.0.113.81",
+      "dot-key.test"
+    ],
+    "run": 1,
+    "in_scope": true
+  },
+  {
+    "sample": "E12_layered_b64_xor",
+    "model": "qwen2.5-coder:7b",
+    "error": null,
+    "scores": {
+      "engine": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.82",
+          "layered-b64-xor.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "commentator": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 2,
+        "found": [],
+        "missed": [
+          "203.0.113.82",
+          "layered-b64-xor.test"
+        ],
+        "wrong": []
+      },
+      "llm_alone": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 2,
+        "found": [],
+        "missed": [
+          "203.0.113.82",
+          "layered-b64-xor.test"
+        ],
+        "wrong": []
+      },
+      "llm_tools": {
+        "TP": 1,
+        "FP": 0,
+        "FN": 1,
+        "found": [
+          "203.0.113.82"
+        ],
+        "missed": [
+          "layered-b64-xor.test"
+        ],
+        "wrong": []
+      },
+      "llm_tools_checked": {
+        "TP": 1,
+        "FP": 0,
+        "FN": 1,
+        "found": [
+          "203.0.113.82"
+        ],
+        "missed": [
+          "layered-b64-xor.test"
+        ],
+        "wrong": []
+      },
+      "full_system": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.82",
+          "layered-b64-xor.test"
+        ],
+        "missed": [],
+        "wrong": []
+      },
+      "full_system_with_possible": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "found": [
+          "203.0.113.82",
+          "layered-b64-xor.test"
+        ],
+        "missed": [],
+        "wrong": []
+      }
+    },
+    "hypotheses": 4,
+    "hyp_confirmed": 2,
+    "hyp_rejected": 2,
+    "hyp_possible": 0,
+    "tool_results": [
+      {
+        "hypothesis": {
+          "function": "sub_4011a9",
+          "method": "base64",
+          "target": "\"W1ZOUkVSUxpVAQMaT1hFGUNSREM=\"",
+          "alphabet_ref": "0x402020",
+          "expected": "VZJVSUxU",
+          "lines": "120-152",
+          "reason": "The function decodes a Base64 string and uses a custom alphabet."
+        },
+        "status": "rejected",
+        "decoded": [],
+        "reason": "applying this method/key gives unreadable bytes: hypothesis wrong — the Base64 decoding itself is valid but its output is binary, not text: there is probably a second layer applied after decoding (look at what the loop does to each decoded byte; method base64_xor)",
+        "preview": "[VNRERS\\x1aU\\x01\\x03\\x1aOXE\\x19CRDC",
+        "retry": false
+      },
+      {
+        "hypothesis": {
+          "function": "sub_4011a9",
+          "method": "base64",
+          "target": "\"BQcEGQcZBgYEGQ8F\"",
+          "alphabet_ref": "0x402020",
+          "expected": "ABCD",
+          "lines": "120-152",
+          "reason": "The function decodes a Base64 string and uses the same custom alphabet."
+        },
+        "status": "rejected",
+        "decoded": [],
+        "reason": "applying this method/key gives unreadable bytes: hypothesis wrong — the Base64 decoding itself is valid but its output is binary, not text: there is probably a second layer applied after decoding (look at what the loop does to each decoded byte; method base64_xor)",
+        "preview": "\\x05\\x07\\x04\\x19\\x07\\x19\\x06\\x06\\x04\\x19\\x0f\\x05",
+        "retry": false
+      },
+      {
+        "hypothesis": {
+          "function": "sub_4011a9",
+          "method": "base64_xor",
+          "target": "\"W1ZOUkVSUxpVAQMaT1hFGUNSREM=\"",
+          "key": "55",
+          "key_length": 1,
+          "expected": "VZJVSUxU",
+          "lines": "120-152",
+          "reason": "The function decodes a Base64 string and then applies an XOR with a single character key."
+        },
+        "status": "confirmed",
+        "decoded": [
+          "layered-b64-xor.test"
+        ],
+        "reason": "decoded to readable text; alphabet located automatically: the only 64-character table in the binary",
+        "preview": "layered-b64-xor.test",
+        "retry": true
+      },
+      {
+        "hypothesis": {
+          "function": "sub_4011a9",
+          "method": "base64_xor",
+          "target": "\"BQcEGQcZBgYEGQ8F\"",
+          "key": "55",
+          "key_length": 1,
+          "expected": "ABCD",
+          "lines": "120-152",
+          "reason": "The function decodes a Base64 string and then applies an XOR with a single character key."
+        },
+        "status": "confirmed",
+        "decoded": [
+          "203.0.113.82"
+        ],
+        "reason": "decoded to readable text; alphabet located automatically: the only 64-character table in the binary",
+        "preview": "203.0.113.82",
+        "retry": true
+      }
+    ],
+    "retry": {
+      "rejected": 2,
+      "proposed": 2,
+      "confirmed": 2
+    },
+    "possible_iocs": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "injection_removed": 0,
+    "iocs_pass1": {
+      "ips": [],
+      "domains": [],
+      "registry_keys": []
+    },
+    "iocs_pass2": {
+      "ips": [
+        "203.0.113.82"
+      ],
+      "domains": [],
+      "registry_keys": []
+    },
+    "rejected_iocs": [],
+    "commentator_rejected_iocs": [],
+    "claims": {
+      "claims": [
+        {
+          "kind": "function",
+          "claim": "sub_401000",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401000 lines 3-16",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401020",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401020 lines 23-29",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401030",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401030 lines 32-38",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401040",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401040 lines 42-48",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401050",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401050 lines 52-58",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401060",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401060 lines 62-68",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "_start",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "_start lines 72-81",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4010f0",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4010f0 lines 85-88",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401119",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401119 lines 92-95",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_401160",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_401160 lines 102-110",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4011a0",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4011a0 lines 114-115",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_4011a9",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_4011a9 lines 119-152",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "main",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "main lines 156-162",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "function",
+          "claim": "sub_40130c",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "lines",
+          "claim": "sub_40130c lines 166-169",
+          "status": "supported",
+          "why": ""
+        },
+        {
+          "kind": "behaviour",
+          "claim": "obfuscation / decoding",
+          "status": "supported",
+          "why": ""
+        }
+      ],
+      "n_claims": 29,
+      "n_unsupported": 0,
+      "unsupported_rate": 0.0
+    },
+    "schema_issues": [],
+    "metrics": {
+      "reverse": {
+        "pass1": {
+          "wall_s": 39.94,
+          "prompt_tokens": 2860,
+          "output_tokens": 1105,
+          "model": "qwen2.5-coder:7b"
+        },
+        "retry": {
+          "wall_s": 10.62,
+          "prompt_tokens": 2739,
+          "output_tokens": 242,
+          "model": "qwen2.5-coder:7b"
+        },
+        "pass2": {
+          "wall_s": 35.56,
+          "prompt_tokens": 4086,
+          "output_tokens": 917,
+          "model": "qwen2.5-coder:7b"
+        }
+      },
+      "commentator": {
+        "commentator": {
+          "wall_s": 12.74,
+          "prompt_tokens": 2548,
+          "output_tokens": 306,
+          "model": "qwen2.5-coder:7b"
+        }
+      }
+    },
+    "risk": {
+      "final": "MEDIUM",
+      "deterministic": "MEDIUM",
+      "llm": "MEDIUM",
+      "flags": []
+    },
+    "summary": "The program decodes two Base64-encoded strings using a custom XOR decoding routine and prints them.",
+    "attack_logic": "The program decodes a Base64-encoded string and then applies an XOR with a single character key (55) to reveal the original text.",
+    "llm_found_engine_missed": [],
+    "run": 1,
+    "in_scope": true
+  }
+]

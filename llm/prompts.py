@@ -51,7 +51,7 @@ Reverse-engineer the code. Respond ONLY with one JSON object, no markdown:
      "expected": "what you think it decodes to, or null",
      "lines": "start-end", "reason": "why you think so"}
   ],
-  "pseudo_code": "short documented pseudo-code of the core logic with meaningful names",
+  "pseudo_code": "documented pseudo-code of the core logic with meaningful names, 30 lines at most",
   "risk_level": "LOW | MEDIUM | HIGH | CRITICAL",
   "notes": "anything unusual, or empty string"
 }
@@ -85,7 +85,7 @@ Write the final report. Respond ONLY with one JSON object, no markdown:
   "functions": [{"name": "...", "role": "...", "lines": "start-end"}],
   "suspicious_apis": [],
   "iocs": {"ips": [], "domains": [], "registry_keys": []},
-  "pseudo_code": "documented pseudo-code, decoded values written in comments",
+  "pseudo_code": "documented pseudo-code, decoded values in comments, 30 lines at most",
   "risk_level": "LOW | MEDIUM | HIGH | CRITICAL",
   "notes": "..."
 }
@@ -95,6 +95,26 @@ Rules:
    rebuilt from pieces (concat) that appear in the code. Never use the "expected" value of a
    rejected hypothesis. Copy values character for character.
 2. Correct your first-pass explanation where the decoded values change the picture."""
+
+
+RETRY_SYSTEM = _COMMON + """
+
+Some of your decoding hypotheses were applied to the real bytes of the binary and REJECTED
+(<rejected>: your hypothesis, the reason, and a preview of what came out). Re-read the code
+and the data, then for each rejected hypothesis either propose a corrected one (another
+method, key, key_ref, key_length, alphabet_ref, length or target) or drop it if the buffer is
+not encoded after all. Typical causes: key read from the wrong place, length off by one,
+alphabet given by value instead of its address, standard Base64 instead of a custom alphabet,
+two layers (Base64 then XOR = "base64_xor").
+
+Respond ONLY with one JSON object: {"decoding_hypotheses": [ ... same fields as before ... ]}"""
+
+
+def build_retry_prompt(numbered_code: str, data_listing: str, rejected: List[Dict]) -> str:
+    compact = [{"hypothesis": {k: v for k, v in r["hypothesis"].items() if v not in (None, "")},
+                "reason": r["reason"], "output_preview": r.get("preview", "")} for r in rejected]
+    return ("<rejected>\n" + json.dumps(compact, ensure_ascii=False, indent=1) + "\n</rejected>\n\n"
+            + build_pass1_prompt(numbered_code, data_listing))
 
 
 def build_pass1_prompt(numbered_code: str, data_listing: str) -> str:

@@ -15,6 +15,8 @@ Recovery methods (obfuscation levels in scope):
   stack    stack strings (indexed stores, Ghidra local_XX, angr [bp-0xNN])
   int_ip   IPv4 written as a 32-bit constant (s_addr / htonl)
   reg_api  RegOpenKeyEx/RegCreateKeyEx(HKEY, "subkey") reconstruction
+  concat   strcpy/strcat chains of literals; with a `cond ? "a" : "b"` piece the values are
+           reported under "possible" (they exist only on some execution paths)
   data*    same methods applied to the data appendix (data, data_xor, data_base64)
 
 Backward compatible: extract(path) / extract_from_code(code) still return
@@ -35,7 +37,7 @@ from preprocessing import Candidate                                  # noqa: E40
 from preprocessing.cleaner import strip_comments                     # noqa: E402
 from preprocessing.c_literals import find_literals, unescape         # noqa: E402
 from preprocessing.splitter import split_functions, function_at      # noqa: E402
-from preprocessing import stack_strings, decoders                    # noqa: E402
+from preprocessing import stack_strings, decoders, concat_paths      # noqa: E402
 from preprocessing.data_appendix import appendix_line                # noqa: E402
 from extractor.patterns import FINDERS, HKEY_CONSTANTS, has_ioc, is_natural_text, looks_like_encoded_ioc  # noqa: E402
 
@@ -82,6 +84,12 @@ def _candidates(code: str, raw: str) -> List[Candidate]:
             c.line += f.start_line - 1
             cands.append(c)
             cands += decoders.xor_candidates(c.text.encode("latin-1"), c.line, looks_like_encoded_ioc, "stack_xor")
+    # 4b. strings assembled at runtime from literal pieces (strcat chains, -O2 stpcpy chains)
+    for f in funcs:
+        body = "\n".join(lines[f.start_line - 1:f.end_line])
+        for c in concat_paths.rebuild(body):
+            c.line += f.start_line - 1
+            cands.append(c)
     # 5. integer-encoded IPs
     cands += decoders.int_ip_candidates(code)
     # 6. registry key rebuilt from the API calls:
@@ -146,9 +154,18 @@ def extract_detailed(code: str) -> Dict:
             discarded.append({"value": k, "type": "registry_keys", "reason": "prefix of a longer key",
                               **regs[k][0]})
             del regs[k]
+    # values that exist only on some execution paths (every piece of evidence is a
+    # branch-dependent concatenation) are POSSIBLE, kept apart from confirmed IoCs
+    possible = {t: {} for t in IOC_TYPES}
+    for t in IOC_TYPES:
+        for v in list(iocs[t]):
+            if all(e["method"] == "concat_branch" for e in iocs[t][v]):
+                possible[t][v] = iocs[t].pop(v)
     return {
         "iocs": {t: [{"value": v, "evidence": sorted(ev, key=lambda e: e["line"])}
                      for v, ev in sorted(iocs[t].items())] for t in IOC_TYPES},
+        "possible": {t: [{"value": v, "evidence": ev} for v, ev in sorted(possible[t].items())]
+                     for t in IOC_TYPES},
         "decoded_strings": sorted(decoded.values(), key=lambda d: d["line"]),
         "discarded": sorted({(d["type"], d["value"], d["reason"]): d for d in discarded}.values(),
                             key=lambda d: (d["type"], d["value"])),

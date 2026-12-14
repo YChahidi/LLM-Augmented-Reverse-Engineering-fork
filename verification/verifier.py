@@ -77,32 +77,57 @@ def _pieces(raw_code: str) -> set:
     return out
 
 
-def _rebuilt_from_pieces(value: str, pieces: set, max_parts: int = 4) -> bool:
-    """value == p1 + p2 (+ p3 + p4), each p a whole literal / data string of the code."""
+def _rebuilt_from_pieces(value: str, pieces: set, max_parts: int = 4):
+    """value == p1 + p2 (+ p3 + p4), each p a whole literal / data string of the code.
+    Returns the pieces used, or None."""
     if len(value) < 7:
-        return False
-    best = {0: 0}                                   # position -> parts used
+        return None
+    best = {0: (0, None, None)}                     # position -> (parts used, previous position, piece)
     for i in range(len(value)):
-        if i not in best or best[i] >= max_parts:
+        if i not in best or best[i][0] >= max_parts:
             continue
         for p in pieces:
             if p and value.startswith(p, i) and len(p) < len(value):
                 j = i + len(p)
-                if best.get(j, 99) > best[i] + 1:
-                    best[j] = best[i] + 1
-    return best.get(len(value), 99) <= max_parts
+                if j not in best or best[j][0] > best[i][0] + 1:
+                    best[j] = (best[i][0] + 1, i, p)
+    if len(value) not in best or best[len(value)][0] > max_parts:
+        return None
+    used, k = [], len(value)
+    while k:
+        _, prev, p = best[k]
+        used.append(p)
+        k = prev
+    return used[::-1]
+
+
+RE_TERNARY = re.compile(r'\?\s*L?"((?:[^"\\]|\\.)*)"\s*:\s*L?"((?:[^"\\]|\\.)*)"')
+
+
+def conditional_literals(raw_code: str) -> set:
+    """Literals that are one branch of a `cond ? "a" : "b"` expression: a value built
+    from them exists only on some execution paths."""
+    from preprocessing.c_literals import unescape
+    out = set()
+    for m in RE_TERNARY.finditer(strip_comments(raw_code)):
+        out |= {unescape(m.group(1)), unescape(m.group(2))}
+    return out
 
 
 def verify_llm_iocs(llm_iocs: Dict[str, List[str]], raw_code: str,
                     deterministic_iocs: Dict[str, Any],
-                    tool_iocs: Dict[str, Any] = None) -> Dict[str, Any]:
+                    tool_iocs: Dict[str, Any] = None,
+                    tool_possible: Dict[str, Any] = None) -> Dict[str, Any]:
     det = {c: {normalize(c, v) for v in (deterministic_iocs.get(c) or [])} for c in CATEGORIES}
     tool = {c: {normalize(c, v) for v in ((tool_iocs or {}).get(c) or [])} for c in CATEGORIES}
+    t_possible = {c: {normalize(c, v) for v in ((tool_possible or {}).get(c) or [])} for c in CATEGORIES}
     code_nc = strip_comments(raw_code)
     pieces = None
+    conditional = None
     provenance = {}
 
     verified = {c: [] for c in CATEGORIES}
+    possible = {c: [] for c in CATEGORIES}
     hallucinated = {c: [] for c in CATEGORIES}
     unverifiable = {c: [] for c in CATEGORIES}
     rejections, flags = [], []
@@ -130,7 +155,16 @@ def verify_llm_iocs(llm_iocs: Dict[str, List[str]], raw_code: str,
             source = ("engine" if item in det[cat] else "llm+tool" if item in tool[cat] else None)
             if source is None:
                 pieces = pieces if pieces is not None else _pieces(raw_code)
-                if _rebuilt_from_pieces(item, pieces):
+                used = _rebuilt_from_pieces(item, pieces)
+                if used:
+                    conditional = conditional if conditional is not None else conditional_literals(raw_code)
+                    if any(u in conditional for u in used) or item in t_possible[cat]:
+                        # e.g. strcat(ip, argc > 5 ? "10.9." : "203.0.") : real only on some paths
+                        if item not in possible[cat]:
+                            possible[cat].append(item)
+                            flags.append(f"Possible value: {cat[:-1].upper()} '{item}' is built from "
+                                         f"branch-dependent pieces {used}: depends on the execution path.")
+                        continue
                     source = "llm, rebuilt from pieces"
             if source:
                 if item not in verified[cat]:
@@ -153,6 +187,7 @@ def verify_llm_iocs(llm_iocs: Dict[str, List[str]], raw_code: str,
     n_claims = sum(len(verified[c]) + len(hallucinated[c]) + len(unverifiable[c]) for c in CATEGORIES)
     return {
         "verified": verified,
+        "possible": possible,
         "provenance": provenance,
         "hallucinated": hallucinated,
         "unverifiable": unverifiable,

@@ -182,18 +182,30 @@ if "result" in st.session_state:
                     lines = ", ".join(str(x["line"]) for x in e["evidence"])
                     st.caption(" · ".join(SRC.get(s_, s_) for s_ in e["sources"]) + (f" · line(s) {lines}" if lines else ""))
 
+        if r.get("iocs_possible") and any(r["iocs_possible"].values()):
+            st.markdown("#### ❔ Possible values (depend on the execution path — not exported)")
+            for t, vals in r["iocs_possible"].items():
+                for val in vals:
+                    st.warning(f"{t}: `{val}` — built from branch-dependent pieces of the code")
+
     with t_rev:
         if not rev or not rev.get("pass1"):
             st.info("Reverse mode not run (choose 'Reverse engineer' or 'Both' with the LLM on).")
         else:
             st.markdown("##### 1. What the LLM understood (pass 1, raw code only)")
             st.write(rev["pass1"]["summary"])
-            st.markdown("##### 2. Its decoding hypotheses, tested by the tools on the real bytes")
+            st.markdown("##### 2. Its decoding hypotheses, tested by the tools on the real bytes"
+                        " (🔁 = corrected after a rejection)")
+            if rev.get("injection_removed"):
+                st.info(f"🛡️ {rev['injection_removed']} piece(s) of text addressed to an AI were removed "
+                        "from what the model saw.")
             for t in rev["tool_results"]:
                 h = {k: x for k, x in t["hypothesis"].items() if x not in (None, "")}
                 ok = t["status"] == "confirmed"
                 box = st.success if ok else st.error
-                box(f"{'✅' if ok else '❌'} {h.get('method')} on `{h.get('target')}`"
+                ok = ok or t["status"] == "possible"
+                box = st.success if t["status"] == "confirmed" else st.warning if t["status"] == "possible" else st.error
+                box(f"{'🔁 ' if t.get('retry') else ''}{'✅' if t['status'] == 'confirmed' else '❔' if t['status'] == 'possible' else '❌'} {h.get('method')} on `{h.get('target')}`"
                     + (f" key `{h.get('key') or h.get('key_ref')}`" if h.get('key') or h.get('key_ref') else "")
                     + (f" → **{', '.join(t['decoded'])}**" if t["decoded"] else "") + f" — {t['reason']}")
                 if h.get("reason"):

@@ -12,7 +12,9 @@ Every sample is analysed with mode="both", which gives, on the same input:
   llm_alone         reverse mode, pass 1: the LLM reads the raw code (IoCs it claims, no tool)
   llm_tools         reverse mode, pass 2: after the tools decoded its hypotheses
   llm_tools_checked same, keeping only the IoCs the verifier accepted
-  full_system       llm_tools_checked ∪ engine  (what the analyst gets)
+  full_system       llm_tools_checked ∪ engine, confirmed IoCs only
+  full_system_with_possible  + values that exist only on some execution paths (tagged
+                    "possible" in the report, low STIX confidence): what the analyst gets
 
 For each: recall / precision against the ground truth, hallucinated IoCs,
 unsupported claims about the code (functions, lines, APIs, behaviours),
@@ -47,7 +49,8 @@ OUT = Path(os.environ.get("EVAL_OUT_DIR", ROOT / "eval" / "results"))
 TYPES = ("ips", "domains", "registry_keys")
 SETS = [(ROOT / "data" / "decompiled" / "angr-O0", ROOT / "synthetic_dataset" / "ground_truth"),
         (ROOT / "redteam" / "evasion" / "decompiled" / "angr-O0", ROOT / "redteam" / "evasion" / "ground_truth")]
-CONFIGS = ["engine", "commentator", "llm_alone", "llm_tools", "llm_tools_checked", "full_system"]
+CONFIGS = ["engine", "commentator", "llm_alone", "llm_tools", "llm_tools_checked", "full_system",
+           "full_system_with_possible"]
 
 
 def _norm(d):
@@ -74,13 +77,24 @@ def evaluate_sample(code, gt, model, name):
         "llm_alone": (rev.get("iocs_claimed") or {}).get("pass1"),
         "llm_tools": (rev.get("iocs_claimed") or {}).get("final"),
         "llm_tools_checked": (rev.get("verification") or {}).get("verified"),
-        "full_system": r["iocs_simple"],
+        "full_system": {t: [e["value"] for e in r["iocs_final"][t] if e.get("confidence", "confirmed") == "confirmed"]
+                        for t in TYPES},
+        "full_system_with_possible": r["iocs_simple"],          # + branch-dependent values, tagged "possible"
     }
     tools = rev.get("tool_results") or []
     row = {"sample": name, "model": model, "error": r["llm"]["error"],
            "scores": {c: _score(preds[c], gt) if preds[c] is not None else None for c in CONFIGS},
            "hypotheses": len(tools), "hyp_confirmed": sum(t["status"] == "confirmed" for t in tools),
            "hyp_rejected": sum(t["status"] == "rejected" for t in tools),
+           "hyp_possible": sum(t["status"] == "possible" for t in tools),
+           "tool_results": [{"hypothesis": {k: v for k, v in t["hypothesis"].items() if v not in (None, "")},
+                             "status": t["status"], "decoded": t["decoded"], "reason": t["reason"],
+                             "preview": t.get("preview", ""), "retry": t.get("retry", False)} for t in tools],
+           "retry": rev.get("retry"),
+           "possible_iocs": (rev.get("verification") or {}).get("possible"),
+           "injection_removed": rev.get("injection_removed", 0),
+           "iocs_pass1": (rev.get("iocs_claimed") or {}).get("pass1"),
+           "iocs_pass2": (rev.get("iocs_claimed") or {}).get("final"),
            "rejected_iocs": (rev.get("verification") or {}).get("rejections", []),
            "commentator_rejected_iocs": (com.get("verification") or {}).get("rejections", []),
            "claims": r["claims"], "schema_issues": r["llm"]["schema_issues"],
@@ -147,13 +161,19 @@ def main():
         n_cl = sum(c["n_claims"] for c in claims)
         n_bad = sum(c["n_unsupported"] for c in claims)
         lat = [sum((m or {}).get("wall_s") or 0 for m in x["metrics"].get("reverse", {}).values()) for x in rs]
+        # (reverse latency includes the correction round when there is one)
         lat_c = [(x["metrics"].get("commentator", {}).get("commentator") or {}).get("wall_s") or 0 for x in rs]
         found = sorted({v for x in rs for v in x["llm_found_engine_missed"]})
+        retries = [x["retry"] for x in rs if x.get("retry")]
+        possible = sorted({v for x in rs for t in TYPES for v in ((x.get("possible_iocs") or {}).get(t) or [])})
         L += ["", f"- Decoding hypotheses: {hyp}, confirmed by the tools: {conf}"
                   + (f" ({conf / hyp:.0%})" if hyp else ""),
               f"- Claims about the code (functions, lines, APIs, behaviours): {n_cl}, unsupported: {n_bad}"
               + (f" ({n_bad / n_cl:.1%})" if n_cl else ""),
               f"- IoCs found by the LLM that the engine missed: {', '.join(found) or 'none'}",
+              f"- Correction round: {sum(x['rejected'] for x in retries)} rejected hypotheses sent back, "
+              f"{sum(x['proposed'] for x in retries)} new ones, {sum(x['confirmed'] for x in retries)} confirmed",
+              f"- Branch-dependent values reported as 'possible' (not counted as IoCs): {', '.join(possible) or 'none'}",
               f"- Median latency: reverse (2 passes) {statistics.median(lat) if lat else '-'} s, "
               f"commentator {statistics.median(lat_c) if lat_c else '-'} s",
               f"- Runs with an LLM error: {sum(bool(x['error']) for x in rs)}/{len(rs)}", ""]

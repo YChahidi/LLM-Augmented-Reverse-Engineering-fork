@@ -53,7 +53,9 @@ def _to_int(v) -> Optional[int]:
 
 
 def resolve_address(ref, mm: MemoryMap) -> Optional[int]:
-    """'g_404010', '&DAT_00404010', 'data_404010', '0x404010', '4202500' -> 0x404010."""
+    """'g_404010', '&DAT_00404010', 'data_404010', '0x404010', '4202500' -> 0x404010.
+    Tolerant to a slip seen in run v5: a decimal address written with a 0x prefix
+    ('0x4202500' for 4202500 = 0x402004) is retried as decimal."""
     if ref is None:
         return None
     if isinstance(ref, int):
@@ -63,10 +65,24 @@ def resolve_address(ref, mm: MemoryMap) -> Optional[int]:
         a = int(m.group(1), 16)
         if mm.contains(a):
             return a
+        if m.group(1).isdigit() and mm.contains(int(m.group(1))):
+            return int(m.group(1))
     for m in RE_DEC_ADDR.finditer(s):
         a = int(m.group(1))
         if mm.contains(a):
             return a
+    return None
+
+
+def deref(addr: int, mm: MemoryMap) -> Optional[int]:
+    """If `addr` holds a pointer into the data sections (e.g. `char *alphabet = "..."`, the
+    code names the pointer variable, not the table), return the address it points to."""
+    for size in (8, 4):
+        raw = mm.read(addr, size)
+        if raw and len(raw) == size:
+            target = int.from_bytes(raw, "little")
+            if target != addr and mm.contains(target):
+                return target
     return None
 
 
@@ -84,7 +100,11 @@ def _key_bytes(h: Dict, mm: MemoryMap) -> Optional[bytes]:
     if h.get("key_ref") is not None:
         a = resolve_address(h["key_ref"], mm)
         if a is not None:
-            return mm.read(a, _to_int(h.get("key_length")))
+            key = mm.read(a, _to_int(h.get("key_length")))
+            p = deref(a, mm)
+            if p is not None and (not key or _printable_ratio(key) < 0.5):
+                key = mm.read(p, _to_int(h.get("key_length")))
+            return key
     k = h.get("key")
     if k is None or k == "":
         return None
@@ -103,16 +123,60 @@ def _key_bytes(h: Dict, mm: MemoryMap) -> Optional[bytes]:
     return s.encode("latin-1", "ignore")                            # plain text key "k3y"
 
 
-def _alphabet(h: Dict, mm: MemoryMap) -> Optional[str]:
+def _alphabet_tables(code: str, mm: MemoryMap) -> List[str]:
+    """64-character strings of 64 distinct printable characters present in the binary:
+    candidate custom Base64 alphabets."""
+    found = []
+    texts = [t for t, _ in find_literals(strip_comments(code.split("/* ==== DATA APPENDIX")[0]))]
+    for _, (base, buf) in mm.sections.items():
+        texts += [p.decode("latin-1") for _, k, p in items(bytes(buf), base) if k != "utf16"]
+    for t in texts:
+        for i in range(0, max(1, len(t) - 63)):
+            w = t[i:i + 64]
+            if len(w) == 64 and len(set(w)) == 64 and all(32 < ord(c) < 127 for c in w) and w not in found:
+                found.append(w)
+    return found
+
+
+def _alphabet(h: Dict, mm: MemoryMap, code: str = "") -> (Optional[str], str):
+    """Custom Base64 alphabet from the hypothesis, tolerant to what 7B models actually do:
+    alphabet written in the `key` field, a character dropped or added while copying it.
+    A near-miss is resolved to the real 64-character table present in the binary."""
+    given = None
     if h.get("alphabet_ref") is not None:
         a = resolve_address(h["alphabet_ref"], mm)
         if a is not None:
-            return (mm.read(a) or b"").decode("latin-1")
-    al = h.get("alphabet")
-    if al:
-        lit = _literal(al)
-        return lit.decode("latin-1") if lit else str(al)
-    return None
+            given = (mm.read(a) or b"").decode("latin-1")
+            p = deref(a, mm)
+            if p is not None and len(given) < 48:          # the ref named a pointer to the table
+                given = (mm.read(p) or b"").decode("latin-1")
+    if not given and h.get("alphabet"):
+        lit = _literal(h["alphabet"])
+        given = lit.decode("latin-1") if lit else str(h["alphabet"])
+    if not given and isinstance(h.get("key"), str) and len(_literal(h["key"]) or h["key"]) >= 48:
+        k = h["key"]
+        given = (_literal(k) or k.encode()).decode("latin-1")          # alphabet put in "key"
+    if given and len(given) == 64 and len(set(given)) == 64:
+        return given, ""
+    tables = _alphabet_tables(code, mm) if code else []
+    if given:
+        def common_prefix(a, b):
+            n = 0
+            while n < min(len(a), len(b)) and a[n] == b[n]:
+                n += 1
+            return n
+        best = max(tables, key=lambda t: common_prefix(t, given), default=None)
+        if best and common_prefix(best, given) >= 32:
+            return best, f"alphabet given with {len(given)} characters, matched to the 64-character table in the binary"
+        if len(given) >= 48:
+            return given, ""
+        # the given reference does not lead to a table at all: use the binary's only custom table
+    custom = [t for t in tables if t != STD_B64]
+    if len(custom) == 1:
+        return custom[0], "alphabet located automatically: the only non-standard 64-character table in the binary"
+    if len(tables) == 1:
+        return tables[0], "alphabet located automatically: the only 64-character table in the binary"
+    return None, ""
 
 
 def _b64(data: bytes, alphabet: str = STD_B64) -> Optional[bytes]:
@@ -234,14 +298,27 @@ def apply_hypothesis(h: Dict, code: str, mm: MemoryMap = None) -> Dict:
                              f"piece(s) not found in the code: {missing}")
             return res
         joined = b"".join(parts).decode("latin-1")
+        from verification.verifier import conditional_literals
+        cond = conditional_literals(code)
+        if any(x.decode("latin-1") in cond for x in parts):
+            res.update(status="possible", decoded=[joined], possible_iocs=_iocs(joined),
+                       reason="pieces exist but come from a conditional expression: the value depends "
+                              "on the execution path")
+            return res
         res.update(status="confirmed", decoded=[joined], reason="pieces found in the code and joined",
                    iocs=_iocs(joined))
         return res
 
     key = _key_bytes(h, mm)
-    alphabet = _alphabet(h, mm)
+    alphabet, alpha_note = _alphabet(h, mm, code)
+    if method == "base64_custom" and len(str(h.get("key") or "")) >= 48:
+        key = None                                                      # it was the alphabet, not a key
     if method in ("xor", "base64_xor") and not key:
         res["reason"] = "no usable key (give `key` or `key_ref`)"
+        if h.get("key_ref") is not None:
+            res["reason"] += (f" — key_ref {h['key_ref']!r} is not an address of the binary's data: a constant "
+                              "in the code is decimal unless written 0x... (4235264 = 0x40a000); give the address "
+                              "where the key bytes are stored")
         return res
     if method == "base64_custom" and (not alphabet or len(alphabet) != 64):
         res["reason"] = f"custom alphabet must be 64 characters (got {len(alphabet or '')})"
@@ -264,6 +341,8 @@ def apply_hypothesis(h: Dict, code: str, mm: MemoryMap = None) -> Dict:
                 if looks_like_encoded_ioc(txt):
                     outputs.append(("auto: buffer matching the method/key", out))
 
+    if outputs:
+        res["preview"] = outputs[0][1][:40].decode("latin-1").encode("unicode_escape").decode()
     for where_, out in outputs:
         txt = out.rstrip(b"\x00").split(b"\x00")[0].decode("latin-1")
         if len(txt) >= 4 and _printable_ratio(txt.encode("latin-1")) >= 0.9 and txt not in res["decoded"]:
@@ -275,11 +354,40 @@ def apply_hypothesis(h: Dict, code: str, mm: MemoryMap = None) -> Dict:
     if res["decoded"]:
         res["status"] = "confirmed"
         res["reason"] = "decoded to readable text" + (" (buffer located automatically)" if tried_auto and
-                                                       not data else "")
+                                                       not data else "") + (f"; {alpha_note}" if alpha_note else "")
     else:
         res["reason"] = ("target not found in the binary" if data is None and not tried_auto else
                          "applying this method/key gives unreadable bytes: hypothesis wrong")
+        res["hint"] = _diagnose(method, data, alphabet, code, mm)
+        if res["hint"]:
+            res["reason"] += " — " + res["hint"]
     return res
+
+
+def _diagnose(method: str, data: Optional[bytes], alphabet: Optional[str], code: str = "",
+              mm: MemoryMap = None) -> str:
+    """Why a hypothesis failed, in terms a reverse engineer can act on (sent back to the
+    model in the correction round). Says WHAT is wrong, never the answer itself."""
+    if not data:
+        return "the buffer was not found: give its symbol/address as written in the code, or the quoted literal"
+    text = data.decode("latin-1").strip().rstrip("=")
+    if method in ("base64", "base64_custom", "base64_xor"):
+        chars = set(text)
+        if method == "base64" and not chars <= set(STD_B64):
+            return "the string uses characters outside the standard Base64 alphabet: custom alphabet?"
+        raw = _b64(data, alphabet if method == "base64_custom" and alphabet else STD_B64)
+        custom_tables = [t for t in (_alphabet_tables(code, mm) if code and mm else []) if t != STD_B64]
+        if method in ("base64", "base64_xor") and custom_tables:
+            return ("the binary contains a 64-character table that is not the standard Base64 alphabet: "
+                    "custom alphabet? (method base64_custom with alphabet_ref = the table's address)")
+        if raw is not None and _printable_ratio(raw) < 0.9:
+            return ("the Base64 decoding itself is valid but its output is binary, not text: there is "
+                    "probably a second layer applied after decoding (look at what the loop does to each "
+                    "decoded byte; method base64_xor)")
+    if method == "xor":
+        return ("check where the key comes from (constant, key_ref + key_length for a key read from "
+                "memory, index modulo n for a multi-byte key) and the number of bytes processed")
+    return ""
 
 
 def run_tools(hypotheses: List[Dict], code: str) -> List[Dict]:

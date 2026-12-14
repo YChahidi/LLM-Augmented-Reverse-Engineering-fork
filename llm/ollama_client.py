@@ -21,7 +21,8 @@ def generate_json(system: str, prompt: str, model: str = None) -> Dict:
     """Returns {"ok": bool, "data"|"error", "raw", "metrics": {...}}."""
     payload = {"model": model or config.DEFAULT_MODEL, "stream": False, "format": "json",
                "system": system, "prompt": prompt,
-               "options": {"temperature": config.TEMPERATURE, "num_ctx": config.NUM_CTX}}
+               "options": {"temperature": config.TEMPERATURE, "num_ctx": config.NUM_CTX,
+                           "num_predict": config.MAX_OUTPUT_TOKENS}}
     req = urllib.request.Request(f"{config.OLLAMA_URL}/api/generate",
                                  data=json.dumps(payload).encode(), method="POST",
                                  headers={"Content-Type": "application/json"})
@@ -47,4 +48,38 @@ def generate_json(system: str, prompt: str, model: str = None) -> Dict:
     try:
         return {"ok": True, "data": json.loads(text), "raw": text, "metrics": metrics}
     except json.JSONDecodeError as e:
+        salvaged = salvage_json(text)
+        if salvaged is not None:
+            metrics["salvaged"] = True                  # answer cut: complete fields kept
+            return {"ok": True, "data": salvaged, "raw": text, "metrics": metrics}
         return {"ok": False, "error": f"invalid JSON from model: {e}", "raw": text, "metrics": metrics}
+
+
+def salvage_json(text: str):
+    """A long answer cut in the middle (generation cap, model looping in its pseudo-code):
+    keep every top-level field that is complete. The fields that matter (IoCs, hypotheses)
+    come before the pseudo-code in the requested schema."""
+    depth, in_str, esc, cut = 0, False, False, None
+    for i, c in enumerate(text):
+        if in_str:
+            if esc:
+                esc = False
+            elif c == "\\":
+                esc = True
+            elif c == '"':
+                in_str = False
+        elif c == '"':
+            in_str = True
+        elif c in "{[":
+            depth += 1
+        elif c in "}]":
+            depth -= 1
+        elif c == "," and depth == 1:
+            cut = i
+    if cut is None:
+        return None
+    try:
+        obj = json.loads(text[:cut] + "}")
+    except json.JSONDecodeError:
+        return None
+    return obj if isinstance(obj, dict) else None
