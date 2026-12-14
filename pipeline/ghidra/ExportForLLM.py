@@ -11,6 +11,8 @@
 # no f-strings, no Python-3-only syntax.
 # @category LLM-RE
 
+import re
+
 from ghidra.app.decompiler import DecompInterface
 from ghidra.util.task import ConsoleTaskMonitor
 
@@ -77,12 +79,46 @@ def _item(addr, payload):
     return "static const unsigned char data_%x[] = {%s, 0x00};" % (addr, ", ".join("0x%02x" % b for b in payload))
 
 
+RE_CODE_LABEL = re.compile(r"\bLAB_([0-9a-fA-F]+)")
+
+
+def recover_entry_targets(ifc, monitor_):
+    """In a stripped ELF, main() is only passed as a pointer to __libc_start_main
+    (`__libc_start_main(&LAB_00101080, ...)`). Ghidra's analysis does not always create a
+    function there, and main -- with the IoCs -- is then missing from the export (seen on
+    E04 and E05 at -O2). Create a function at every code label the entry points pass on."""
+    created = 0
+    st = currentProgram.getSymbolTable()
+    for ep in st.getExternalEntryPointIterator():
+        f = getFunctionAt(ep)
+        if f is None:
+            continue
+        res = ifc.decompileFunction(f, 60, monitor_)
+        if res is None or not res.decompileCompleted():
+            continue
+        for h in sorted(set(RE_CODE_LABEL.findall(res.getDecompiledFunction().getC()))):
+            a = toAddr(int(h, 16))
+            blk = currentProgram.getMemory().getBlock(a)
+            if blk is None or not blk.isExecute() or getFunctionAt(a) is not None:
+                continue
+            disassemble(a)
+            if createFunction(a, None) is not None:
+                created += 1
+    return created
+
+
 def main():
     args = getScriptArgs()
     out_path = args[0] if args else currentProgram.getName() + ".c"
     monitor_ = ConsoleTaskMonitor()
     ifc = DecompInterface()
     ifc.openProgram(currentProgram)
+    try:
+        n = recover_entry_targets(ifc, monitor_)
+        if n:
+            print("[+] created %d function(s) passed by the entry point (e.g. main)" % n)
+    except Exception as e:   # never block the export on this best-effort step
+        print("[!] entry-target recovery skipped: %s" % e)
     parts = ["/* decompiled by Ghidra from %s */" % currentProgram.getName()]
     for f in currentProgram.getFunctionManager().getFunctions(True):
         if f.isThunk() or f.isExternal():
