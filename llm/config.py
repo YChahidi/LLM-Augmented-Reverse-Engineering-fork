@@ -12,3 +12,8 @@ NUM_CTX = int(os.environ.get("LLM_NUM_CTX", "16384"))
 # Decompiled code tokenizes at ~3 characters per token (hex constants, symbols)
 MAX_PROMPT_CHARS = int(os.environ.get("MAX_PROMPT_CHARS", "12000"))
 TEMPERATURE = float(os.environ.get("LLM_TEMPERATURE", "0.1"))
+# Cap on generated tokens: a model stuck repeating itself otherwise runs until the timeout
+# (run v3: E12 pass 1 timed out after 420 s). Answers observed so far: 300-1200 tokens.
+MAX_OUTPUT_TOKENS = int(os.environ.get("LLM_MAX_OUTPUT_TOKENS", "2500"))
+# One correction round: rejected decoding hypotheses go back to the model with the reason
+RETRY_REJECTED = os.environ.get("LLM_RETRY_REJECTED", "1") == "1"

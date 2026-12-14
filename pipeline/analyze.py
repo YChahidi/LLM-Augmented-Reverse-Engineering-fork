@@ -44,6 +44,7 @@ from preprocessing.cleaner import strip_comments                          # noqa
 from preprocessing.data_appendix import MARKER                            # noqa: E402
 from preprocessing.splitter import split_functions                        # noqa: E402
 from llm import config, ollama_client, prompts, schema, tools             # noqa: E402
+from llm.sanitize import sanitize                                         # noqa: E402
 
 RISK_ORDER = ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
 TYPES = ("ips", "domains", "registry_keys")
@@ -120,7 +121,10 @@ def _merge(*dicts) -> Dict[str, List[str]]:
 def _run_reverse(code: str, model: Optional[str], det_simple: Dict) -> Dict:
     llm_code, omitted = _code_for_llm(code, None, config.MAX_PROMPT_CHARS)
     data = tools.referenced_data_listing(llm_code, code)
-    out = {"functions_omitted": omitted, "metrics": {}, "schema_issues": [], "error": None}
+    llm_code, n1 = sanitize(llm_code)
+    data, n2 = sanitize(data)
+    out = {"functions_omitted": omitted, "metrics": {}, "schema_issues": [], "error": None,
+           "injection_removed": n1 + n2}
     r1 = ollama_client.generate_json(prompts.PASS1_SYSTEM, prompts.build_pass1_prompt(llm_code, data), model)
     out["metrics"]["pass1"] = r1.get("metrics", {})
     if not r1["ok"]:
@@ -130,9 +134,26 @@ def _run_reverse(code: str, model: Optional[str], det_simple: Dict) -> Dict:
     out["schema_issues"] += ["pass1 " + i for i in issues]
     out["pass1"] = p1
     results = tools.run_tools(p1["decoding_hypotheses"], code)
+    # one correction round: the model gets its rejected hypotheses back with the reason
+    rejected = [r for r in results if r["status"] == "rejected"]
+    out["retry"] = None
+    if config.RETRY_REJECTED and 0 < len(rejected) <= 8:
+        rr = ollama_client.generate_json(prompts.RETRY_SYSTEM,
+                                         prompts.build_retry_prompt(llm_code, data, rejected), model)
+        out["metrics"]["retry"] = rr.get("metrics", {})
+        if rr["ok"]:
+            fixed, issues = schema.validate_pass1({"summary": "-", **(rr["data"] if isinstance(rr["data"], dict) else {})})
+            new = tools.run_tools(fixed["decoding_hypotheses"], code)
+            for r in new:
+                r["retry"] = True
+            results = results + new
+            out["retry"] = {"rejected": len(rejected), "proposed": len(new),
+                            "confirmed": sum(r["status"] == "confirmed" for r in new)}
     out["tool_results"] = results
     tool_iocs = _merge(*[r["iocs"] for r in results if r["status"] == "confirmed"])
+    tool_possible = _merge(*[r.get("possible_iocs", {}) for r in results if r["status"] == "possible"])
     out["tool_iocs"] = tool_iocs
+    out["tool_possible"] = tool_possible
     # pass 2 only needs the functions the model itself pointed at (its pass-1 analysis is
     # in the prompt): on large PE files resending all the code made pass 2 time out
     named = {f["name"] for f in p1["functions"]} | {str(h.get("function")) for h in p1["decoding_hypotheses"]}
@@ -156,13 +177,15 @@ def _run_reverse(code: str, model: Optional[str], det_simple: Dict) -> Dict:
     out["explanation"] = p2
     out["iocs_claimed"] = {"pass1": p1["iocs"], "final": p2["iocs"]}
     out["verification_pass1"] = verify_llm_iocs(p1["iocs"], code, det_simple)
-    out["verification"] = verify_llm_iocs(p2["iocs"], code, det_simple, tool_iocs)
+    out["verification"] = verify_llm_iocs(p2["iocs"], code, det_simple, tool_iocs, tool_possible)
     return out
 
 
 def _run_commentator(code: str, model: Optional[str], det: Dict, det_simple: Dict) -> Dict:
     llm_code, omitted = _code_for_llm(code, det, config.MAX_PROMPT_CHARS)
-    out = {"functions_omitted": omitted, "metrics": {}, "schema_issues": [], "error": None}
+    llm_code, n = sanitize(llm_code)
+    out = {"functions_omitted": omitted, "metrics": {}, "schema_issues": [], "error": None,
+           "injection_removed": n}
     r = ollama_client.generate_json(prompts.COMMENTATOR_SYSTEM,
                                     prompts.build_commentator_prompt(llm_code, det, det["decoded_strings"]), model)
     out["metrics"]["commentator"] = r.get("metrics", {})
@@ -279,6 +302,7 @@ def analyze(code: str, model: Optional[str] = None, use_llm: bool = True,
     return {
         "sample_name": sample_name,
         "iocs_final": final_list,                  # engine ∪ verified LLM, with sources
+        "iocs_possible": (verification or {}).get("possible"),   # branch-dependent, not exported
         "iocs_simple": final_simple,
         "iocs": det["iocs"],                       # engine IoCs with evidence (line, function, method)
         "iocs_engine": det_simple,

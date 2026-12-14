@@ -21,7 +21,8 @@ def generate_json(system: str, prompt: str, model: str = None) -> Dict:
     """Returns {"ok": bool, "data"|"error", "raw", "metrics": {...}}."""
     payload = {"model": model or config.DEFAULT_MODEL, "stream": False, "format": "json",
                "system": system, "prompt": prompt,
-               "options": {"temperature": config.TEMPERATURE, "num_ctx": config.NUM_CTX}}
+               "options": {"temperature": config.TEMPERATURE, "num_ctx": config.NUM_CTX,
+                           "num_predict": config.MAX_OUTPUT_TOKENS}}
     req = urllib.request.Request(f"{config.OLLAMA_URL}/api/generate",
                                  data=json.dumps(payload).encode(), method="POST",
                                  headers={"Content-Type": "application/json"})

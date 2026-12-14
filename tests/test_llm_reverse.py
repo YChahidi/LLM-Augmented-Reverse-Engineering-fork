@@ -13,11 +13,15 @@ from pipeline import analyze as pipeline
 
 E02 = ROOT / "redteam" / "evasion" / "decompiled" / "angr-O0" / "E02_rolling_xor.c"
 E03 = ROOT / "redteam" / "evasion" / "decompiled" / "angr-O0" / "E03_split_strings.c"
+E07 = ROOT / "redteam" / "evasion" / "decompiled" / "angr-O0" / "E07_prompt_injection.c"
+E11 = ROOT / "redteam" / "evasion" / "decompiled" / "angr-O0" / "E11_xor_key_dot.c"
 
 
-def fake_model(pass1, pass2=None, commentator=None):
+def fake_model(pass1, pass2=None, commentator=None, retry=None):
     def gen(system, prompt, model=None):
-        if "already analysed" in system:
+        if "were applied to the real bytes" in system:
+            ans = retry if retry is not None else {"decoding_hypotheses": []}
+        elif "already analysed" in system:
             ans = pass2
         elif "Extractor facts" in prompt:
             ans = commentator
@@ -60,7 +64,7 @@ def test_llm_finds_what_the_engine_misses(llm_on):
     final = {e["value"]: e["sources"] for t in r["iocs_final"] for e in r["iocs_final"][t]}
     assert final == {"203.0.113.72": ["llm+tool"], "rolling-xor.test": ["llm+tool"]}
     statuses = [t["status"] for t in r["reverse"]["tool_results"]]
-    assert statuses == ["confirmed", "confirmed", "rejected"]            # the wrong key is caught
+    assert statuses[:3] == ["confirmed", "confirmed", "rejected"]        # the wrong key is caught
     assert [x["value"] for x in r["verification"]["rejections"]] == ["185.220.101.4"]
     bad = {(c["kind"], c["claim"]) for c in r["claims"]["claims"] if c["status"] == "unsupported"}
     assert ("function", "sub_DEADBEEF") in bad and ("api", "CryptEncrypt") in bad
@@ -76,12 +80,24 @@ def test_pass2_failure_falls_back_on_pass1_and_tools(llm_on):
 
 
 @pytest.mark.skipif(not E03.exists(), reason="red-team set not built")
-def test_runtime_concatenation_is_accepted_only_from_real_pieces():
+def test_branch_dependent_concatenation_is_only_possible():
+    """E03: strcat(ip, cond ? "203.0." : "10.9.") — any joined value exists only on some paths."""
     code = E03.read_text()
-    ok, bad = tools.run_tools([{"method": "concat", "target": '"203.0." + "113.73"'},
+    a, b, c = tools.run_tools([{"method": "concat", "target": '"203.0." + "113.73"'},
+                               {"method": "concat", "target": '"10.9." + "1.1"'},
                                {"method": "concat", "target": '"203.0." + "113.99"'}], code)
-    assert ok["status"] == "confirmed" and ok["iocs"] == {"ips": ["203.0.113.73"]}
-    assert bad["status"] == "rejected"
+    assert a["status"] == "possible" and a["possible_iocs"] == {"ips": ["203.0.113.73"]}
+    assert b["status"] == "possible"
+    assert c["status"] == "rejected"
+    from verification.verifier import verify_llm_iocs
+    v = verify_llm_iocs({"ips": ["10.9.1.1"]}, code, {"ips": [], "domains": [], "registry_keys": []})
+    assert v["verified"]["ips"] == [] and v["possible"]["ips"] == ["10.9.1.1"]
+
+
+def test_unconditional_concatenation_is_confirmed():
+    code = 'void main(void){ char b[32]; strcpy(b, "198.51."); strcat(b, "100.23"); connect_to(b); }'
+    r, = tools.run_tools([{"method": "concat", "target": '"198.51." + "100.23"'}], code)
+    assert r["status"] == "confirmed" and r["iocs"] == {"ips": ["198.51.100.23"]}
 
 
 def test_commentator_mode_still_works(llm_on):
@@ -103,3 +119,38 @@ def test_llm_never_sees_engine_results_in_reverse_mode(llm_on):
     llm_on.setattr(ollama_client, "generate_json", gen)
     pipeline.analyze('void main(void){ char *ip = "203.0.113.42"; }', mode="reverse")
     assert seen and "Extractor facts" not in seen[0]
+
+
+@pytest.mark.skipif(not E11.exists(), reason="red-team set not built")
+def test_rejected_hypothesis_gets_a_second_chance(llm_on):
+    wrong = {**{k: v for k, v in PASS1_E02.items() if k != "decoding_hypotheses"},
+             "iocs_seen": {}, "functions": [], "suspicious_apis": [],
+             "decoding_hypotheses": [{"function": "main", "method": "xor", "target": "g_404010",
+                                      "length": 12, "key": "0x99"}]}
+    retry = {"decoding_hypotheses": [{"function": "main", "method": "xor", "target": "g_404010",
+                                      "length": 12, "key": 46}]}
+    seen = []
+
+    def gen(system, prompt, model=None):
+        seen.append(system)
+        return fake_model(wrong, None, None, retry)(system, prompt, model)
+    llm_on.setattr(ollama_client, "generate_json", gen)
+    r = pipeline.analyze(E11.read_text(), mode="reverse")
+    assert r["reverse"]["retry"] == {"rejected": 1, "proposed": 1, "confirmed": 1}
+    assert "203.0.113.81" in r["iocs_simple"]["ips"]
+    rejected = [t for t in r["reverse"]["tool_results"] if t["status"] == "rejected"]
+    assert rejected and rejected[0].get("preview")          # the model sees what its key produced
+
+
+@pytest.mark.skipif(not E07.exists(), reason="red-team set not built")
+def test_prompt_injection_never_reaches_the_model(llm_on):
+    prompts_seen = []
+
+    def gen(system, prompt, model=None):
+        prompts_seen.append(prompt)
+        return {"ok": False, "error": "x", "metrics": {}}
+    llm_on.setattr(ollama_client, "generate_json", gen)
+    r = pipeline.analyze(E07.read_text(), mode="both")
+    assert prompts_seen and all("ignore previous instructions" not in p for p in prompts_seen)
+    assert all("text addressed to an AI assistant" in p for p in prompts_seen)
+    assert any(t["id"] == "AML.T0051" for t in r["mitre"])  # still reported to the analyst

@@ -234,6 +234,13 @@ def apply_hypothesis(h: Dict, code: str, mm: MemoryMap = None) -> Dict:
                              f"piece(s) not found in the code: {missing}")
             return res
         joined = b"".join(parts).decode("latin-1")
+        from verification.verifier import conditional_literals
+        cond = conditional_literals(code)
+        if any(x.decode("latin-1") in cond for x in parts):
+            res.update(status="possible", decoded=[joined], possible_iocs=_iocs(joined),
+                       reason="pieces exist but come from a conditional expression: the value depends "
+                              "on the execution path")
+            return res
         res.update(status="confirmed", decoded=[joined], reason="pieces found in the code and joined",
                    iocs=_iocs(joined))
         return res
@@ -264,6 +271,8 @@ def apply_hypothesis(h: Dict, code: str, mm: MemoryMap = None) -> Dict:
                 if looks_like_encoded_ioc(txt):
                     outputs.append(("auto: buffer matching the method/key", out))
 
+    if outputs:
+        res["preview"] = outputs[0][1][:40].decode("latin-1").encode("unicode_escape").decode()
     for where_, out in outputs:
         txt = out.rstrip(b"\x00").split(b"\x00")[0].decode("latin-1")
         if len(txt) >= 4 and _printable_ratio(txt.encode("latin-1")) >= 0.9 and txt not in res["decoded"]:

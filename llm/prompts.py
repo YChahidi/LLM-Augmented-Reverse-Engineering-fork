@@ -97,6 +97,26 @@ Rules:
 2. Correct your first-pass explanation where the decoded values change the picture."""
 
 
+RETRY_SYSTEM = _COMMON + """
+
+Some of your decoding hypotheses were applied to the real bytes of the binary and REJECTED
+(<rejected>: your hypothesis, the reason, and a preview of what came out). Re-read the code
+and the data, then for each rejected hypothesis either propose a corrected one (another
+method, key, key_ref, key_length, alphabet_ref, length or target) or drop it if the buffer is
+not encoded after all. Typical causes: key read from the wrong place, length off by one,
+alphabet given by value instead of its address, standard Base64 instead of a custom alphabet,
+two layers (Base64 then XOR = "base64_xor").
+
+Respond ONLY with one JSON object: {"decoding_hypotheses": [ ... same fields as before ... ]}"""
+
+
+def build_retry_prompt(numbered_code: str, data_listing: str, rejected: List[Dict]) -> str:
+    compact = [{"hypothesis": {k: v for k, v in r["hypothesis"].items() if v not in (None, "")},
+                "reason": r["reason"], "output_preview": r.get("preview", "")} for r in rejected]
+    return ("<rejected>\n" + json.dumps(compact, ensure_ascii=False, indent=1) + "\n</rejected>\n\n"
+            + build_pass1_prompt(numbered_code, data_listing))
+
+
 def build_pass1_prompt(numbered_code: str, data_listing: str) -> str:
     return ("<data>\n" + (data_listing or "(no initialized data referenced)") + "\n</data>\n\n"
             "<code>\n" + numbered_code + "\n</code>")
