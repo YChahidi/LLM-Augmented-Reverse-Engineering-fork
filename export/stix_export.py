@@ -45,7 +45,7 @@ def generate_stix_bundle(
             "id": ind_id,
             "created": now,
             "modified": now,
-            "name": f"Malicious C2 IP: {ip}",
+            "name": f"IP address found in the sample: {ip}",
             "pattern_type": "stix",
             "pattern": f"[ipv4-addr:value = '{ip}']",
             "valid_from": now
@@ -70,7 +70,7 @@ def generate_stix_bundle(
             "id": ind_id,
             "created": now,
             "modified": now,
-            "name": f"Malicious Domain: {domain}",
+            "name": f"Domain found in the sample: {domain}",
             "pattern_type": "stix",
             "pattern": f"[domain-name:value = '{domain}']",
             "valid_from": now

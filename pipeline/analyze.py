@@ -170,6 +170,11 @@ def _run_reverse(code: str, model: Optional[str], det_simple: Dict) -> Dict:
     if r2["ok"]:
         p2, issues = schema.validate_pass2(r2["data"])
         out["schema_issues"] += ["pass2 " + i for i in issues]
+        # a value a tool decoded from the real bytes is a fact: keep it even if the model
+        # forgets to repeat it in pass 2 (run v5, E12: confirmed in the correction round, then omitted)
+        out["tool_iocs_not_reported"] = {t: [v for v in tool_iocs.get(t, []) if v not in p2["iocs"].get(t, [])]
+                                         for t in tool_iocs}
+        p2["iocs"] = _merge(p2["iocs"], tool_iocs)
     else:                                   # pass 2 failed: first pass + what the tools confirmed
         out["error"] = "pass 2: " + r2["error"]
         p2 = {**{k: v for k, v in p1.items() if k != "decoding_hypotheses"},

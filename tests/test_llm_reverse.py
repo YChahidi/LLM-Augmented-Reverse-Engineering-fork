@@ -205,3 +205,15 @@ def test_tolerance_to_the_slips_seen_in_run_v5():
     r, = tools.run_tools([{"method": "base64_custom", "target": '"NqZaOqZfNGVaOqtd"', "alphabet_ref": "0x404008"}],
                          E10.read_text())
     assert r["status"] == "confirmed" and r["iocs"] == {"ips": ["203.0.113.80"]}
+
+
+@pytest.mark.skipif(not E02.exists(), reason="red-team set not built")
+def test_tool_confirmed_value_kept_when_pass2_forgets_it(llm_on):
+    """Run v5, E12: a value confirmed by a tool was omitted by the model in pass 2 and lost."""
+    pass2 = {**{k: v for k, v in PASS1_E02.items() if k != "decoding_hypotheses"},
+             "iocs": {"ips": ["203.0.113.72"], "domains": [], "registry_keys": []}}   # forgets the domain
+    llm_on.setattr(ollama_client, "generate_json", fake_model(PASS1_E02, pass2))
+    r = pipeline.analyze(E02.read_text(), mode="reverse")
+    final = {e["value"]: e["sources"] for t in r["iocs_final"] for e in r["iocs_final"][t]}
+    assert final == {"203.0.113.72": ["llm+tool"], "rolling-xor.test": ["llm+tool"]}
+    assert r["reverse"]["tool_iocs_not_reported"]["domains"] == ["rolling-xor.test"]
