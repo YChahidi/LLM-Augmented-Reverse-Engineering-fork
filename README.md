@@ -407,8 +407,14 @@ tolerant to them mattered more than the prompt. It also rates the prompt-injecti
 runtime (E03), custom Base64 alphabets (E10), single-byte XOR whose key equals a plaintext
 character such as `.` (E11). These are exactly the cases the LLM reverse engineer is for: it
 reads the decoding routine (key, alphabet, length) and the tools confirm it. Still out of
-reach for both: RC4/AES and anything needing emulation of complex code. Evaluation was done with angr; the Ghidra export
-script produces the same format but must be run on a machine with Ghidra.
+reach for both: RC4/AES and anything needing emulation of complex code. Evaluation was done with angr. The Ghidra export
+script was then run in a real Ghidra (12.2, through PyGhidra) by the team on ten small functions: 10/10 exports,
+every expected literal found, the invalid address rejected; the four cases that only *return* an IP or a domain
+exposed BUG-001 (fixed, kept as regression tests in `tests/fixtures/ghidra_review/`).
+
+**Limit of the claim verifier:** it checks that the functions, APIs and line ranges the LLM cites exist, not that
+its prose is right. In the same review a 1.5B model reversed a comparison (`x > 100` described as "less than
+100") and the verifier reported no unsupported claim. The IoCs are verified; the explanation must still be read.
 
 ---
 
