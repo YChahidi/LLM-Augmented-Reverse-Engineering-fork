@@ -193,3 +193,15 @@ def test_engine_lists_every_branch_value_as_possible():
     r = pipeline.analyze(code, use_llm=False)
     ind = {o["pattern"]: o["confidence"] for o in r["stix_bundle"]["objects"] if o["type"] == "indicator"}
     assert ind["[ipv4-addr:value = '203.0.113.73']"] == 30 and ind["[domain-name:value = 'c2.split-literals.test']"] == 85
+
+
+@pytest.mark.skipif(not (E02.exists() and E10.exists()), reason="red-team set not built")
+def test_tolerance_to_the_slips_seen_in_run_v5():
+    # decimal address written with a 0x prefix (4202500 = 0x402004)
+    r, = tools.run_tools([{"method": "xor", "target": "&g_404010", "length": 12, "key_ref": "0x4202500"}],
+                         E02.read_text())
+    assert r["status"] == "confirmed" and r["iocs"] == {"ips": ["203.0.113.72"]}
+    # alphabet_ref naming the pointer variable instead of the table
+    r, = tools.run_tools([{"method": "base64_custom", "target": '"NqZaOqZfNGVaOqtd"', "alphabet_ref": "0x404008"}],
+                         E10.read_text())
+    assert r["status"] == "confirmed" and r["iocs"] == {"ips": ["203.0.113.80"]}

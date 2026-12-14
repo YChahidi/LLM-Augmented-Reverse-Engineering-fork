@@ -53,7 +53,9 @@ def _to_int(v) -> Optional[int]:
 
 
 def resolve_address(ref, mm: MemoryMap) -> Optional[int]:
-    """'g_404010', '&DAT_00404010', 'data_404010', '0x404010', '4202500' -> 0x404010."""
+    """'g_404010', '&DAT_00404010', 'data_404010', '0x404010', '4202500' -> 0x404010.
+    Tolerant to a slip seen in run v5: a decimal address written with a 0x prefix
+    ('0x4202500' for 4202500 = 0x402004) is retried as decimal."""
     if ref is None:
         return None
     if isinstance(ref, int):
@@ -63,10 +65,24 @@ def resolve_address(ref, mm: MemoryMap) -> Optional[int]:
         a = int(m.group(1), 16)
         if mm.contains(a):
             return a
+        if m.group(1).isdigit() and mm.contains(int(m.group(1))):
+            return int(m.group(1))
     for m in RE_DEC_ADDR.finditer(s):
         a = int(m.group(1))
         if mm.contains(a):
             return a
+    return None
+
+
+def deref(addr: int, mm: MemoryMap) -> Optional[int]:
+    """If `addr` holds a pointer into the data sections (e.g. `char *alphabet = "..."`, the
+    code names the pointer variable, not the table), return the address it points to."""
+    for size in (8, 4):
+        raw = mm.read(addr, size)
+        if raw and len(raw) == size:
+            target = int.from_bytes(raw, "little")
+            if target != addr and mm.contains(target):
+                return target
     return None
 
 
@@ -84,7 +100,11 @@ def _key_bytes(h: Dict, mm: MemoryMap) -> Optional[bytes]:
     if h.get("key_ref") is not None:
         a = resolve_address(h["key_ref"], mm)
         if a is not None:
-            return mm.read(a, _to_int(h.get("key_length")))
+            key = mm.read(a, _to_int(h.get("key_length")))
+            p = deref(a, mm)
+            if p is not None and (not key or _printable_ratio(key) < 0.5):
+                key = mm.read(p, _to_int(h.get("key_length")))
+            return key
     k = h.get("key")
     if k is None or k == "":
         return None
@@ -127,6 +147,9 @@ def _alphabet(h: Dict, mm: MemoryMap, code: str = "") -> (Optional[str], str):
         a = resolve_address(h["alphabet_ref"], mm)
         if a is not None:
             given = (mm.read(a) or b"").decode("latin-1")
+            p = deref(a, mm)
+            if p is not None and len(given) < 48:          # the ref named a pointer to the table
+                given = (mm.read(p) or b"").decode("latin-1")
     if not given and h.get("alphabet"):
         lit = _literal(h["alphabet"])
         given = lit.decode("latin-1") if lit else str(h["alphabet"])
@@ -145,7 +168,12 @@ def _alphabet(h: Dict, mm: MemoryMap, code: str = "") -> (Optional[str], str):
         best = max(tables, key=lambda t: common_prefix(t, given), default=None)
         if best and common_prefix(best, given) >= 32:
             return best, f"alphabet given with {len(given)} characters, matched to the 64-character table in the binary"
-        return given, ""
+        if len(given) >= 48:
+            return given, ""
+        # the given reference does not lead to a table at all: use the binary's only custom table
+    custom = [t for t in tables if t != STD_B64]
+    if len(custom) == 1:
+        return custom[0], "alphabet located automatically: the only non-standard 64-character table in the binary"
     if len(tables) == 1:
         return tables[0], "alphabet located automatically: the only 64-character table in the binary"
     return None, ""
@@ -287,6 +315,10 @@ def apply_hypothesis(h: Dict, code: str, mm: MemoryMap = None) -> Dict:
         key = None                                                      # it was the alphabet, not a key
     if method in ("xor", "base64_xor") and not key:
         res["reason"] = "no usable key (give `key` or `key_ref`)"
+        if h.get("key_ref") is not None:
+            res["reason"] += (f" — key_ref {h['key_ref']!r} is not an address of the binary's data: a constant "
+                              "in the code is decimal unless written 0x... (4235264 = 0x40a000); give the address "
+                              "where the key bytes are stored")
         return res
     if method == "base64_custom" and (not alphabet or len(alphabet) != 64):
         res["reason"] = f"custom alphabet must be 64 characters (got {len(alphabet or '')})"
