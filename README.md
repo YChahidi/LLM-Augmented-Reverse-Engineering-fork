@@ -337,11 +337,12 @@ We generate our own dataset for controlled evaluation:
 
 | Detected Behavior | Technique | ATT&CK ID |
 |---|---|---|
-| Hardcoded IP address | Command & Control Communication | T1071 |
+| IP/domain **used with network APIs** (socket, connect, HTTP…) | Application Layer Protocol (C2) | T1071 |
+| IP/domain with no network API in the code | reported as indicators, no technique claimed | — |
 | Run/RunOnce registry key | Boot or Logon Autostart Execution | T1547.001 |
-| XOR-encoded strings | Obfuscated Files or Information | T1027 |
+| XOR-encoded strings (also Base64 + XOR) | Obfuscated Files or Information | T1027 |
 | Runtime Base64 decoding | Deobfuscate/Decode Files or Information | T1140 |
-| Stack strings | Software Packing / Obfuscation | T1027.002 |
+| Stack strings | Obfuscated Files or Information | T1027 |
 
 ---
 

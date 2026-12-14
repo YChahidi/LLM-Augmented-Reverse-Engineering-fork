@@ -23,6 +23,10 @@ from preprocessing.cleaner import strip_comments  # noqa: E402
 ATTACK_URL = "https://attack.mitre.org/techniques/{}/"
 ATLAS_URL = "https://atlas.mitre.org/techniques/{}"
 
+NET_API_RE = (r"\b(?:socket|connect|WSAStartup|WSASocket\w*|WSAConnect|inet_addr|inet_pton|inet_aton|htons|"
+              r"getaddrinfo|gethostbyname|send|sendto|recv|recvfrom|InternetOpen\w*|InternetConnect\w*|"
+              r"HttpOpenRequest\w*|HttpSendRequest\w*|WinHttp\w+|URLDownloadToFile\w*|curl_easy_\w+|DnsQuery\w*)\b")
+
 # (code regex, id, name, behaviour)
 CODE_RULES = [
     (r"\bReg(?:SetValue|CreateKey|SetKeyValue)\w*\b", "T1112", "Modify Registry",
@@ -90,11 +94,15 @@ def map_mitre(code: str, iocs: Dict[str, Any] = None, detailed: Dict[str, Any] =
     if winlogon:
         add(_tech("T1547.004", "Boot or Logon Autostart Execution: Winlogon Helper DLL",
                   "Hijacks Winlogon Shell/Userinit for persistence.", ev_lines(winlogon)))
+    # An IP or a domain alone is not communication (help texts cite gnu.org, configs list hosts):
+    # T1071 needs a network API in the code as well. The indicators themselves stay in the report.
     net = det["ips"] + det["domains"]
-    if net:
+    net_api = _lines(NET_API_RE, clean)
+    if net and net_api:
         add(_tech("T1071", "Application Layer Protocol",
-                  "Hard-coded C2 infrastructure (IP/domain); protocol to be confirmed by dynamic analysis.",
-                  ev_lines(net)))
+                  "Network indicators (IP/domain) used together with network APIs: likely C2 communication; "
+                  "protocol to be confirmed by dynamic analysis.",
+                  sorted(set(ev_lines(net)) | set(net_api))))
 
     by_method: Dict[str, List[int]] = {}
     for t in det:
@@ -102,16 +110,17 @@ def map_mitre(code: str, iocs: Dict[str, Any] = None, detailed: Dict[str, Any] =
             for e in i["evidence"]:
                 m = e["method"].replace("data_", "")
                 by_method.setdefault(m, []).append(e["line"])
-    if any(m in by_method for m in ("xor", "stack_xor")):
+    xor_lines = sorted({ln for m, lns in by_method.items() if "xor" in m for ln in lns})   # xor, stack_xor, base64_xor
+    if xor_lines:
         add(_tech("T1027", "Obfuscated Files or Information",
-                  "IoCs hidden with XOR encoding (key recovered statically).",
-                  sorted(set(by_method.get("xor", []) + by_method.get("stack_xor", [])))))
+                  "IoCs hidden with XOR encoding (key recovered statically).", xor_lines))
     if "stack" in by_method:
         add(_tech("T1027", "Obfuscated Files or Information",
                   "Strings built byte by byte on the stack to defeat `strings`.", sorted(set(by_method["stack"]))))
-    if "base64" in by_method:
+    b64_lines = sorted({ln for m, lns in by_method.items() if "base64" in m for ln in lns})
+    if b64_lines:
         add(_tech("T1140", "Deobfuscate/Decode Files or Information",
-                  "Base64-encoded indicators decoded at runtime.", sorted(set(by_method["base64"]))))
+                  "Base64-encoded indicators decoded at runtime.", b64_lines))
 
     inj = _lines(INJECTION_RE.pattern, clean)
     if inj:
@@ -126,7 +135,10 @@ def deterministic_risk(techniques: List[Dict[str, Any]], detailed: Dict[str, Any
     ids = {t["id"] for t in techniques}
     score = 0
     score += 2 if ids & {"T1547.001", "T1547.004"} else 0
-    score += 2 if "T1071" in ids else 0
+    iocs = (detailed or {}).get("iocs") or {}
+    has_net = bool(iocs.get("ips") or iocs.get("domains"))
+    # communication shown by the code counts fully; indicators alone (no network API seen) count a little
+    score += 2 if "T1071" in ids else 1 if has_net else 0
     score += 1 if ids & {"T1027", "T1140"} else 0
     score += 2 if "T1055" in ids else 0
     score += 1 if ids & {"T1059", "T1112", "T1622", "AML.T0051"} else 0

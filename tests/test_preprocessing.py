@@ -94,3 +94,25 @@ def test_ghidra_script_matches_python_appendix():
     jy = ns["render_section"](".data", 0x404000, list(data))
     py = render([(".data", 0x404000, data)]).strip().split("\n")[2:]
     assert jy[1:] == py
+
+
+def test_mitre_no_c2_claim_without_network_api():
+    """BUG-001: an IP and a domain alone are not C2 communication (T1071 needs a network API)."""
+    from mitre.mapper import map_mitre
+    det = {"iocs": {"ips": [{"value": "203.0.113.9", "evidence": [{"line": 3, "method": "plain"}]}],
+                    "domains": [{"value": "c2.example.test", "evidence": [{"line": 4, "method": "plain"}]}],
+                    "registry_keys": []}}
+    quiet = 'void f(void){\n  char *a = "203.0.113.9";\n  char *b = "c2.example.test";\n  printf("%s %s", a, b);\n}'
+    assert "T1071" not in {t["id"] for t in map_mitre(quiet, detailed=det)}
+    talking = quiet.replace('printf("%s %s", a, b);', 's = socket(2, 1, 0); connect(s, a, 16);')
+    assert "T1071" in {t["id"] for t in map_mitre(talking, detailed=det)}
+
+
+def test_dashboard_rejects_empty_input():
+    """BUG-002: the dashboard refuses an empty submission, like the API."""
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(str(ROOT / "ui" / "app.py"), default_timeout=60).run()
+    at.text_area[0].set_value("   \n").run()
+    at.button[0].click().run()
+    assert not at.exception and "result" not in at.session_state
+    assert any("Paste decompiled code" in w.value for w in at.warning)
