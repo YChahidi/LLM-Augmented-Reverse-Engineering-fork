@@ -28,6 +28,7 @@
 - [Usage](#-usage)
   - [API](#api)
   - [Web Interface](#web-interface)
+- [Livrables (Classroom)](#-livrables-classroom)
 - [Dataset](#-dataset)
 - [MITRE ATT&CK Mapping](#-mitre-attck-mapping)
 - [Evaluation](#-evaluation)
@@ -173,8 +174,8 @@ commentator, LLM alone (pass 1), LLM + tools, and the full system.
 
 ```bash
 # Clone the repository
-git clone <repository-url>
-cd llm-reverse-engineering
+git clone https://github.com/houikhalfan/LLM-Augmented-Reverse-Engineering.git
+cd LLM-Augmented-Reverse-Engineering
 
 # Create virtual environment
 python -m venv venv
@@ -227,8 +228,9 @@ docker run -p 127.0.0.1:8000:8000 -p 127.0.0.1:8501:8501 llm-reveng   # loopback
 ### Running Locally
 
 ```bash
-# Start the Ollama server (in a separate terminal)
-ollama serve
+# Start the Ollama server (in a separate terminal). A larger context than the 4096-token default
+# is needed for the large samples (Windows: set OLLAMA_CONTEXT_LENGTH=16384 before `ollama serve`)
+OLLAMA_CONTEXT_LENGTH=16384 ollama serve
 
 # Start the FastAPI backend
 uvicorn api.main:app --host 127.0.0.1 --port 8000 --reload
@@ -283,6 +285,23 @@ curl -X POST http://localhost:8000/analyze \
 5. Export results as JSON or STIX
 
 ---
+
+## 📦 Livrables (Classroom)
+
+| Demandé | Où |
+|---|---|
+| Datasets | `synthetic_dataset/` (sources C + vérité terrain), `data/decompiled/` (code décompilé -O0/-O2), `redteam/` (12 échantillons d'évasion + binaires bénins) |
+| Notebook du modèle | `eval/eval_llm_colab.ipynb` (évaluation du modèle sur Colab) et `demo/demo_colab.ipynb` (démo) — voir la note ci-dessous |
+| Code de l'application de déploiement | `api/` (FastAPI), `ui/` (Streamlit), `pipeline/`, `docker-compose.yml`, `Dockerfile` |
+| Démo vidéo | script dans `demo/README.md` |
+| Résultats | `eval/results/` (un dossier par run, avec README) |
+
+**Pas de notebook d'entraînement : le modèle n'est pas fine-tuné, par choix.** `qwen2.5-coder:7b` est
+utilisé tel quel ; ce qui le rend fiable n'est pas un entraînement mais l'architecture autour de lui :
+ses hypothèses de décodage sont exécutées par des outils sur les vrais octets du binaire, rejetées avec
+une raison et corrigées, et chaque IoC qu'il annonce est vérifié. Avec 20 échantillons étiquetés, un
+fine-tuning apprendrait surtout ce dataset par cœur ; l'évaluation mesure au contraire le modèle sur des
+échantillons qu'il n'a jamais vus (exemples des prompts sans aucune valeur du jeu de test, voir run v3).
 
 ## 📊 Dataset
 
