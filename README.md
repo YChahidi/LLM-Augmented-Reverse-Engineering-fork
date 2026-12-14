@@ -411,6 +411,11 @@ reach for both: RC4/AES and anything needing emulation of complex code. Evaluati
 script was then run in a real Ghidra (12.2, through PyGhidra) by the team on ten small functions: 10/10 exports,
 every expected literal found, the invalid address rejected; the four cases that only *return* an IP or a domain
 exposed BUG-001 (fixed, kept as regression tests in `tests/fixtures/ghidra_review/`).
+A second team evaluation exported the whole dataset with Ghidra: identical results to angr at -O0; at -O2 the
+engine first got 70.8 % / 85 % on the synthetic set. Fixed since (registry handle passed as an array, stack
+slots loaded from .rodata): 24/24, 0 false positive (exports in `data/decompiled/ghidra-O2/`). On E04 and E05
+Ghidra had not created `main` (only passed as `&LAB_...` to `__libc_start_main`): the export script now creates
+it, which still has to be re-run in Ghidra to confirm.
 
 **Limit of the claim verifier:** it checks that the functions, APIs and line ranges the LLM cites exist, not that
 its prose is right. In the same review a 1.5B model reversed a comparison (`x > 100` described as "less than

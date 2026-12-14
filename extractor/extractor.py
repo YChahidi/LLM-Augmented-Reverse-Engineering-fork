@@ -38,7 +38,7 @@ from preprocessing.cleaner import strip_comments                     # noqa: E40
 from preprocessing.c_literals import find_literals, unescape         # noqa: E402
 from preprocessing.splitter import split_functions, function_at      # noqa: E402
 from preprocessing import stack_strings, decoders, concat_paths      # noqa: E402
-from preprocessing.data_appendix import appendix_line                # noqa: E402
+from preprocessing.data_appendix import appendix_line, MemoryMap     # noqa: E402
 from extractor.patterns import FINDERS, HKEY_CONSTANTS, has_ioc, is_natural_text, looks_like_encoded_ioc  # noqa: E402
 
 IOC_TYPES = ("ips", "domains", "registry_keys")
@@ -77,10 +77,11 @@ def _candidates(code: str, raw: str) -> List[Candidate]:
         cands += decoders.raw_candidates(data, line, "array")
         cands += decoders.xor_candidates(data, line, looks_like_encoded_ioc)
     # 4. stack strings, function by function (stack offsets are per function)
+    mem = MemoryMap(raw)
     for f in funcs:
         body = "\n".join(lines[f.start_line - 1:f.end_line])
         raw_body = "\n".join(raw_lines[f.start_line - 1:f.end_line])
-        for c in stack_strings.rebuild(body, raw_body):
+        for c in stack_strings.rebuild(body, raw_body, mem):
             c.line += f.start_line - 1
             cands.append(c)
             cands += decoders.xor_candidates(c.text.encode("latin-1"), c.line, looks_like_encoded_ioc, "stack_xor")
@@ -102,11 +103,13 @@ def _candidates(code: str, raw: str) -> List[Candidate]:
         key, line = f"{root}\\{unescape(m.group(2))}", code.count("\n", 0, m.start()) + 1
         cands.append(Candidate(key, line, "reg_api"))
         call_end = code.find(";", m.end())
-        h = re.search(r"&\s*(\w+)\s*\)\s*$", code[m.end():call_end])
+        # out-handle: `&v0` (angr, -O0) or an array that decays to a pointer, used as
+        # `local_10[0]` afterwards (Ghidra -O2: HKEY local_10 [2]; RegOpenKeyExA(..., local_10);)
+        h = re.search(r"(?:&\s*)?(\w+)\s*\)\s*$", code[m.end():call_end])
         if h:
             window = code[call_end:call_end + 1500]
-            for v in re.finditer(r"\bReg(?:SetValue|SetKeyValue)\w*\s*\(\s*" + re.escape(h.group(1)) +
-                                 r"\s*,\s*(?:L|u)?\"((?:[^\"\\]|\\.)*)\"", window):
+            for v in re.finditer(r"\bReg(?:SetValue|SetKeyValue)\w*\s*\(\s*\*?\s*" + re.escape(h.group(1)) +
+                                 r"(?:\s*\[\s*0\s*\])?\s*,\s*(?:L|u)?\"((?:[^\"\\]|\\.)*)\"", window):
                 cands.append(Candidate(f"{key}\\{unescape(v.group(1))}",
                                        code.count("\n", 0, call_end + v.start()) + 1, "reg_api",
                                        "key + value name"))
@@ -149,7 +152,11 @@ def extract_detailed(code: str) -> Dict:
             if len(o) <= len(k) or not o.lower().startswith(k.lower()):
                 return False
             merged = any(e["detail"].endswith("+") for e in regs[o])   # rebuilt from split buffers
-            return o[len(k)] == "\\" or merged
+            # a raw .rodata string that the compiler cut in the middle of the key (Ghidra -O2
+            # copies it into stack slots 8 bytes at a time): a fragment of the rebuilt key
+            fragment = all(e["method"] == "data" for e in regs[k]) and \
+                any(e["method"].endswith("stack") for e in regs[o])
+            return o[len(k)] == "\\" or merged or fragment
         if any(covers(o) for o in regs):
             discarded.append({"value": k, "type": "registry_keys", "reason": "prefix of a longer key",
                               **regs[k][0]})

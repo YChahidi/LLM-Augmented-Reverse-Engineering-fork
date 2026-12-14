@@ -116,3 +116,36 @@ def test_dashboard_rejects_empty_input():
     at.button[0].click().run()
     assert not at.exception and "result" not in at.session_state
     assert any("Paste decompiled code" in w.value for w in at.warning)
+
+
+def test_ghidra_script_creates_main_passed_to_libc_start_main():
+    """Ghidra -O2 exports of E04/E05 had no main(): it is only passed as `&LAB_...` to
+    __libc_start_main and Ghidra did not create a function there. Simulated Ghidra API."""
+    for name in ("ghidra", "ghidra.app", "ghidra.app.decompiler", "ghidra.util", "ghidra.util.task"):
+        sys.modules.setdefault(name, types.ModuleType(name))
+    sys.modules["ghidra.app.decompiler"].DecompInterface = object
+    sys.modules["ghidra.util.task"].ConsoleTaskMonitor = object
+    src = (ROOT / "pipeline" / "ghidra" / "ExportForLLM.py").read_text().replace("\nmain()\n", "\n")
+    functions, created = {0x1040: "entry"}, []
+
+    class Res:
+        def decompileCompleted(self): return True
+        def getDecompiledFunction(self):
+            return types.SimpleNamespace(getC=lambda: "__libc_start_main(&LAB_00101080,param_2,&param_3);")
+
+    class Blk:
+        def isExecute(self): return True
+
+    ns = {
+        "currentProgram": types.SimpleNamespace(
+            getSymbolTable=lambda: types.SimpleNamespace(getExternalEntryPointIterator=lambda: [0x1040]),
+            getMemory=lambda: types.SimpleNamespace(getBlock=lambda a: Blk())),
+        "getFunctionAt": lambda a: functions.get(a),
+        "toAddr": lambda v: v,
+        "disassemble": lambda a: True,
+        "createFunction": lambda a, name: (created.append(a), functions.setdefault(a, "main"))[1],
+    }
+    exec(compile(src, "ExportForLLM.py", "exec"), ns)
+    ifc = types.SimpleNamespace(decompileFunction=lambda f, t, m: Res())
+    assert ns["recover_entry_targets"](ifc, None) == 1 and created == [0x101080]
+    assert ns["recover_entry_targets"](ifc, None) == 0          # already a function: nothing to do

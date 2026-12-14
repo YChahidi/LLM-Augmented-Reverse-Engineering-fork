@@ -22,3 +22,20 @@ def test_synthetic_sample_extraction():
         res = extract(str(sample_file))
         assert len(res["ips"]) > 0
         assert len(res["domains"]) > 0
+
+
+def test_ghidra_O2_synthetic_exports():
+    """Ghidra 12.2 -O2 exports (team evaluation, 14 Dec 2026): 17/24 with 3 false positives
+    before the fixes (registry handle passed as an array, stack slots loaded from .rodata
+    with DAT_/_UNK_ or a string-label slice, .rodata fragment of the rebuilt key)."""
+    import json
+    from pathlib import Path
+    from extractor.extractor import extract_detailed
+    root = Path(__file__).resolve().parent.parent
+    files = sorted((root / "data" / "decompiled" / "ghidra-O2").glob("*.c"))
+    assert len(files) == 8
+    for f in files:
+        gt = json.loads((root / "synthetic_dataset" / "ground_truth" / f"{f.stem}.json").read_text())["iocs"]
+        got = extract_detailed(f.read_text())["iocs"]
+        for t in ("ips", "domains", "registry_keys"):
+            assert {i["value"] for i in got[t]} == set(gt[t]), (f.stem, t)

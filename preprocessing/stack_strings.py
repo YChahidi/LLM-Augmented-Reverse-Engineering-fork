@@ -98,10 +98,32 @@ def _offset_stores(code: str, stores: List[Tuple[int, int, int, int, str]]) -> L
     return out
 
 
-def _ghidra(code: str) -> List[Candidate]:
+# Ghidra -O2 copies parts of a constant string into stack slots with 8-byte loads from .rodata:
+#   local_38 = DAT_00102078;  local_28 = _DAT_00102080;  uStack_20 = _UNK_00102088;
+RE_GHIDRA_LOAD = re.compile(r"\b((?:local|[a-z]*Stack)_([0-9a-fA-F]+))\s*=\s*(?:\(\w+\)\s*)?"
+                            r"_*(?:DAT|UNK)_([0-9a-fA-F]+)\s*;")
+# ... or with a slice of a string label:  local_88 = (char  [8])s_198_51_1_00102030._0_8_;
+RE_GHIDRA_SLICE = re.compile(r"\b((?:local|[a-z]*Stack)_([0-9a-fA-F]+))\s*=\s*(?:\([\w\s\[\]\*]+\)\s*)?"
+                             r"\w*?_([0-9a-fA-F]{6,16})\._(\d+)_(\d+)_\s*;")
+
+
+def _ghidra(code: str, mem=None) -> List[Candidate]:
     sizes = {name: _TYPE_SIZE.get(re.sub(r"\s+", " ", t), 0) for t, name in RE_DECL_TYPE.findall(code)}
     stores = [(int(m.group(2), 16), _value(m.group(3)), sizes.get(m.group(1), 0),
                _line(code, m.start()), m.group(1)) for m in RE_GHIDRA.finditer(code)]
+    if mem is not None:
+        for m in RE_GHIDRA_LOAD.finditer(code):
+            size = sizes.get(m.group(1), 0) or 8
+            raw = mem.read(int(m.group(3), 16), size)
+            if raw and len(raw) == size:
+                stores.append((int(m.group(2), 16), int.from_bytes(raw, "little"), size,
+                               _line(code, m.start()), m.group(1)))
+        for m in RE_GHIDRA_SLICE.finditer(code):
+            off, size = int(m.group(4)), int(m.group(5))
+            raw = mem.read(int(m.group(3), 16) + off, size)
+            if raw and len(raw) == size:
+                stores.append((int(m.group(2), 16), int.from_bytes(raw, "little"), size,
+                               _line(code, m.start()), m.group(1)))
     return _offset_stores(code, stores)
 
 
@@ -169,7 +191,8 @@ def _angr(raw_code: str, code: str) -> List[Candidate]:
     return out
 
 
-def rebuild(code: str, raw_code: str = None) -> List[Candidate]:
-    """code: comment-free code; raw_code: original (angr keeps offsets in comments)."""
+def rebuild(code: str, raw_code: str = None, mem=None) -> List[Candidate]:
+    """code: comment-free code; raw_code: original (angr keeps offsets in comments);
+    mem: MemoryMap of the data sections, to resolve stack slots loaded from .rodata."""
     raw_code = raw_code if raw_code is not None else code
-    return _indexed(code) + _ghidra(code) + _angr(raw_code, code)
+    return _indexed(code) + _ghidra(code, mem) + _angr(raw_code, code)
