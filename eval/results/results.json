@@ -1556,12 +1556,12 @@
     {
       "file": "sample_01_plain.c",
       "lines": 7604,
-      "median_s": 0.399
+      "median_s": 0.444
     },
     {
       "file": "sample_02_plain.c",
       "lines": 7601,
-      "median_s": 0.402
+      "median_s": 0.422
     },
     {
       "file": "sample_03_base64.c",
@@ -1596,32 +1596,32 @@
     {
       "file": "base64.c",
       "lines": 2462,
-      "median_s": 0.16
+      "median_s": 0.261
     },
     {
       "file": "curl.c",
       "lines": 2360,
-      "median_s": 1.635
+      "median_s": 2.29
     },
     {
       "file": "gzip.c",
       "lines": 1624,
-      "median_s": 0.131
+      "median_s": 0.134
     },
     {
       "file": "nc.c",
       "lines": 2822,
-      "median_s": 0.171
+      "median_s": 0.21
     },
     {
       "file": "wget.c",
       "lines": 3619,
-      "median_s": 1.24
+      "median_s": 1.801
     },
     {
       "file": "whoami.c",
       "lines": 3056,
-      "median_s": 0.245
+      "median_s": 0.253
     }
   ]
 }

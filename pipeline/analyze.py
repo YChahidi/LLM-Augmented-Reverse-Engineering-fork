@@ -39,7 +39,7 @@ if str(ROOT) not in sys.path:
 from extractor.extractor import extract_detailed                          # noqa: E402
 from mitre.mapper import CODE_RULES, deterministic_risk, map_mitre        # noqa: E402
 from verification.verifier import verify_claims, verify_llm_iocs         # noqa: E402
-from export.stix_export import generate_stix_bundle                       # noqa: E402
+from export.stix_export import apply_confidence, generate_stix_bundle     # noqa: E402
 from preprocessing.cleaner import strip_comments                          # noqa: E402
 from preprocessing.data_appendix import MARKER                            # noqa: E402
 from preprocessing.splitter import split_functions                        # noqa: E402
@@ -250,6 +250,23 @@ def analyze(code: str, model: Optional[str] = None, use_llm: bool = True,
             for e in final[t].values():
                 if e["sources"] == ["engine"]:
                     e["sources"].append("missed by the LLM")
+    for e in (x for t in TYPES for x in final[t].values()):
+        e["confidence"] = "confirmed"
+    # POSSIBLE values (branch-dependent) are part of the report — a missed IoC is worse than
+    # one to check — but tagged, with a low STIX confidence
+    possible_values = set()
+    for t in TYPES:
+        for item in det.get("possible", {}).get(t, []):
+            if item["value"] not in final[t]:
+                final[t][item["value"]] = {"value": item["value"], "sources": ["engine"],
+                                           "evidence": item["evidence"], "confidence": "possible"}
+                possible_values.add(item["value"])
+        for v in ((verification or {}).get("possible") or {}).get(t, []):
+            e = final[t].setdefault(v, {"value": v, "sources": [], "evidence": [], "confidence": "possible"})
+            if "llm" not in e["sources"]:
+                e["sources"].append("llm")
+            if e["confidence"] == "possible":
+                possible_values.add(v)
     final_list = {t: sorted(final[t].values(), key=lambda e: e["value"]) for t in TYPES}
     final_simple = {t: [e["value"] for e in final_list[t]] for t in TYPES}
 
@@ -297,12 +314,13 @@ def analyze(code: str, model: Optional[str] = None, use_llm: bool = True,
                 "schema_issues": [i for v in runs.values() for i in v.get("schema_issues", [])],
                 "functions_omitted": max([v.get("functions_omitted", 0) for v in runs.values()] or [0])}
 
-    stix = generate_stix_bundle(iocs=final_simple, mitre_mappings=techniques,
-                                llm_analysis={**explanation, "risk_level": risk_det}, sample_name=sample_name)
+    stix = apply_confidence(generate_stix_bundle(iocs=final_simple, mitre_mappings=techniques,
+                                                 llm_analysis={**explanation, "risk_level": risk_det},
+                                                 sample_name=sample_name), possible_values)
     return {
         "sample_name": sample_name,
         "iocs_final": final_list,                  # engine ∪ verified LLM, with sources
-        "iocs_possible": (verification or {}).get("possible"),   # branch-dependent, not exported
+        "iocs_possible": {t: [e["value"] for e in final_list[t] if e.get("confidence") == "possible"] for t in TYPES},
         "iocs_simple": final_simple,
         "iocs": det["iocs"],                       # engine IoCs with evidence (line, function, method)
         "iocs_engine": det_simple,

@@ -12,7 +12,9 @@ Every sample is analysed with mode="both", which gives, on the same input:
   llm_alone         reverse mode, pass 1: the LLM reads the raw code (IoCs it claims, no tool)
   llm_tools         reverse mode, pass 2: after the tools decoded its hypotheses
   llm_tools_checked same, keeping only the IoCs the verifier accepted
-  full_system       llm_tools_checked ∪ engine  (what the analyst gets)
+  full_system       llm_tools_checked ∪ engine, confirmed IoCs only
+  full_system_with_possible  + values that exist only on some execution paths (tagged
+                    "possible" in the report, low STIX confidence): what the analyst gets
 
 For each: recall / precision against the ground truth, hallucinated IoCs,
 unsupported claims about the code (functions, lines, APIs, behaviours),
@@ -47,7 +49,8 @@ OUT = Path(os.environ.get("EVAL_OUT_DIR", ROOT / "eval" / "results"))
 TYPES = ("ips", "domains", "registry_keys")
 SETS = [(ROOT / "data" / "decompiled" / "angr-O0", ROOT / "synthetic_dataset" / "ground_truth"),
         (ROOT / "redteam" / "evasion" / "decompiled" / "angr-O0", ROOT / "redteam" / "evasion" / "ground_truth")]
-CONFIGS = ["engine", "commentator", "llm_alone", "llm_tools", "llm_tools_checked", "full_system"]
+CONFIGS = ["engine", "commentator", "llm_alone", "llm_tools", "llm_tools_checked", "full_system",
+           "full_system_with_possible"]
 
 
 def _norm(d):
@@ -74,7 +77,9 @@ def evaluate_sample(code, gt, model, name):
         "llm_alone": (rev.get("iocs_claimed") or {}).get("pass1"),
         "llm_tools": (rev.get("iocs_claimed") or {}).get("final"),
         "llm_tools_checked": (rev.get("verification") or {}).get("verified"),
-        "full_system": r["iocs_simple"],
+        "full_system": {t: [e["value"] for e in r["iocs_final"][t] if e.get("confidence", "confirmed") == "confirmed"]
+                        for t in TYPES},
+        "full_system_with_possible": r["iocs_simple"],          # + branch-dependent values, tagged "possible"
     }
     tools = rev.get("tool_results") or []
     row = {"sample": name, "model": model, "error": r["llm"]["error"],

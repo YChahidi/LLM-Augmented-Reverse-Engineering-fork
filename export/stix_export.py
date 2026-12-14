@@ -167,3 +167,21 @@ def generate_stix_bundle(
         "id": bundle_id,
         "objects": objects
     }
+
+
+def apply_confidence(bundle: Dict[str, Any], possible_values, confirmed: int = 85, possible: int = 30) -> Dict[str, Any]:
+    """STIX 2.1 `confidence` (0-100) on every indicator. Values that exist only on some
+    execution paths keep their place in the bundle (a missed IoC is worse than one to
+    check) but get a low confidence and a label saying why."""
+    possible_values = set(possible_values or [])
+    for o in bundle.get("objects", []):
+        if o.get("type") != "indicator":
+            continue
+        is_possible = any(f"'{v}'" in o.get("pattern", "") or f"'{v.replace(chr(92), chr(92) * 2)}'" in o.get("pattern", "")
+                          for v in possible_values)
+        o["confidence"] = possible if is_possible else confirmed
+        if is_possible:
+            o["labels"] = ["possible-value", "branch-dependent"]
+            o["description"] = ("Built from string pieces chosen by a condition in the code: "
+                                "this value exists only on some execution paths. Verify before blocking.")
+    return bundle

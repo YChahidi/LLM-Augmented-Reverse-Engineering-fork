@@ -154,3 +154,42 @@ def test_prompt_injection_never_reaches_the_model(llm_on):
     assert prompts_seen and all("ignore previous instructions" not in p for p in prompts_seen)
     assert all("text addressed to an AI assistant" in p for p in prompts_seen)
     assert any(t["id"] == "AML.T0051" for t in r["mitre"])  # still reported to the analyst
+
+
+E10 = ROOT / "redteam" / "evasion" / "decompiled" / "angr-O0" / "E10_custom_base64.c"
+E12 = ROOT / "redteam" / "evasion" / "decompiled" / "angr-O0" / "E12_layered_b64_xor.c"
+
+
+@pytest.mark.skipif(not E10.exists(), reason="red-team set not built")
+def test_alphabet_near_miss_is_resolved_to_the_real_table():
+    """Run v4: the model put a 63-character copy of the alphabet in the `key` field."""
+    h = {"method": "custom_base64", "target": '"NqZaOqZfNGVaOqtd"',
+         "key": "ZYXWVUTSRQPONMLKJIHGFEDCBAzyxwvutsrqponmlkjihgfedcba9876543210-", "key_length": 64}
+    r, = tools.run_tools([h], E10.read_text())
+    assert r["status"] == "confirmed" and r["iocs"] == {"ips": ["203.0.113.80"]}
+
+
+@pytest.mark.skipif(not (E10.exists() and E12.exists()), reason="red-team set not built")
+def test_rejection_reason_points_in_the_right_direction():
+    r10, = tools.run_tools([{"method": "base64", "target": '"NqZaOqZfNGVaOqtd"'}], E10.read_text())
+    r12, = tools.run_tools([{"method": "base64", "target": '"BQcEGQcZBgYEGQ8F"'}], E12.read_text())
+    assert "custom alphabet" in r10["reason"]
+    assert "second layer" in r12["reason"]
+
+
+def test_truncated_answer_keeps_complete_fields():
+    from llm.ollama_client import salvage_json
+    cut = '{"summary": "x", "iocs": {"ips": ["203.0.113.7"]}, "pseudo_code": "while (1) { foo(); fo'
+    assert salvage_json(cut) == {"summary": "x", "iocs": {"ips": ["203.0.113.7"]}}
+
+
+@pytest.mark.skipif(not E03.exists(), reason="red-team set not built")
+def test_engine_lists_every_branch_value_as_possible():
+    from extractor.extractor import extract_detailed, extract_from_code
+    code = E03.read_text()
+    d = extract_detailed(code)
+    assert [i["value"] for i in d["possible"]["ips"]] == ["10.9.1.1", "10.9.113.73", "203.0.1.1", "203.0.113.73"]
+    assert extract_from_code(code)["ips"] == []                 # never mixed with confirmed IoCs
+    r = pipeline.analyze(code, use_llm=False)
+    ind = {o["pattern"]: o["confidence"] for o in r["stix_bundle"]["objects"] if o["type"] == "indicator"}
+    assert ind["[ipv4-addr:value = '203.0.113.73']"] == 30 and ind["[domain-name:value = 'c2.split-literals.test']"] == 85

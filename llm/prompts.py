@@ -51,7 +51,7 @@ Reverse-engineer the code. Respond ONLY with one JSON object, no markdown:
      "expected": "what you think it decodes to, or null",
      "lines": "start-end", "reason": "why you think so"}
   ],
-  "pseudo_code": "short documented pseudo-code of the core logic with meaningful names",
+  "pseudo_code": "documented pseudo-code of the core logic with meaningful names, 30 lines at most",
   "risk_level": "LOW | MEDIUM | HIGH | CRITICAL",
   "notes": "anything unusual, or empty string"
 }
@@ -85,7 +85,7 @@ Write the final report. Respond ONLY with one JSON object, no markdown:
   "functions": [{"name": "...", "role": "...", "lines": "start-end"}],
   "suspicious_apis": [],
   "iocs": {"ips": [], "domains": [], "registry_keys": []},
-  "pseudo_code": "documented pseudo-code, decoded values written in comments",
+  "pseudo_code": "documented pseudo-code, decoded values in comments, 30 lines at most",
   "risk_level": "LOW | MEDIUM | HIGH | CRITICAL",
   "notes": "..."
 }
